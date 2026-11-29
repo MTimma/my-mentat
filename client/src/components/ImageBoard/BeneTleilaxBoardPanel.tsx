@@ -12,6 +12,7 @@ import {
 } from '../../expansions/immortality/boardMarkers'
 import { researchNode } from '../../expansions/immortality/researchTrack'
 import { playerMarkerHex } from '../../utils/playerColors'
+import { BoardTrackerCube } from './BoardTracker'
 import './BeneTleilaxBoardOverlay.css'
 
 function playerColor(player: Player): string {
@@ -89,13 +90,13 @@ const BeneTleilaxBoardPanel: React.FC<BeneTleilaxBoardPanelProps> = ({
       ]
         .filter(Boolean)
         .join(' ')}
-      aria-label="Bene Tleilax board"
+      aria-label=""
     >
       <img
         className="bene-tleilax-board__img"
         src={boardSrc}
         alt="Bene Tleilax research and Tleilaxu tracks"
-        title="Bene Tleilax board"
+        title=""
         draggable={false}
       />
 
@@ -186,15 +187,12 @@ const BeneTleilaxBoardPanel: React.FC<BeneTleilaxBoardPanelProps> = ({
                   style={{ left: `${tank.x}%`, top: `${tank.y}%` }}
                   title={`${player.leader?.name ?? `P${player.id + 1}`}: ${specimens} specimen${specimens === 1 ? '' : 's'}`}
                 >
-                  {Array.from({ length: Math.min(specimens, 6) }, (_, index) => (
-                    <span
-                      key={index}
-                      className="bene-tleilax-board__specimen-square"
-                      style={{ backgroundColor: color }}
-                    />
-                  ))}
-                  {specimens > 6 ? (
-                    <span className="bene-tleilax-board__specimen-overflow">+{specimens - 6}</span>
+                  <BoardTrackerCube
+                    color={color}
+                    className="bene-tleilax-board__specimen-cube"
+                  />
+                  {specimens > 1 ? (
+                    <span className="bene-tleilax-board__specimen-count">x{specimens}</span>
                   ) : null}
                 </span>
               ) : null}

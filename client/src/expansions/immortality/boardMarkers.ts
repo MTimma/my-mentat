@@ -120,10 +120,10 @@ export const TLEILAXU_VP_STEP = 4
  * The printed circles are not color-coded; this order is a layout choice.
  */
 export const SPECIMEN_TANK_ANCHORS: InnerPoint[] = [
-  { x: 5.62, y: 7.92 },
-  { x: 11.68, y: 7.92 },
-  { x: 5.62, y: 16.32 },
-  { x: 11.65, y: 16.22 },
+  { x: 5, y: 80 },
+  { x: 10, y: 80 },
+  { x: 17, y: 80 },
+  { x: 22.5, y: 80 },
 ]
 
 const DEFAULT_TLEILAXU_LANES = [9, 12, 15, 18]

@@ -804,7 +804,7 @@ const ImageBoard: React.FC<ImageBoardProps> = ({
             <div
               className="image-board__immortality-embed"
               style={percentToStyle(beneTleilaxEmbedRect)}
-              aria-label="Bene Tleilax board"
+              aria-label=""
             >
               {beneTleilaxBoardOverlay}
             </div>

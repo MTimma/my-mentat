@@ -290,37 +290,40 @@
   box-shadow: 0 0 0 1px #3a6b22;
 }
 
+/* One tracker cube per tank (same face as RoI negotiators / influence cubes),
+   with a count badge when a player holds more than one specimen. */
 .bene-tleilax-board__specimen-lane {
   position: absolute;
-  transform: translate(-50%, -50%);
+  width: 0;
+  height: 0;
   z-index: 2;
   pointer-events: none;
-  display: inline-flex;
-  flex-direction: row;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: clamp(1px, 0.25cqw, 2px);
-  width: auto;
-  max-width: clamp(16px, 5.2cqw, 48px);
   line-height: 1;
   font-weight: 700;
 }
 
-.bene-tleilax-board__specimen-square {
-  display: inline-block;
-  flex-shrink: 0;
-  width: clamp(5px, 1.5cqw, 9px);
-  height: clamp(5px, 1.5cqw, 9px);
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.45);
+.bene-tleilax-board__specimen-cube {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translate(-50%, -50%);
+  width: clamp(7px, 3.2cqw, 18px);
+  aspect-ratio: 1;
+  height: auto;
 }
 
-.bene-tleilax-board__specimen-overflow {
-  color: #f4f7ff;
-  font-size: clamp(5px, 1.6cqw, 8px);
+.bene-tleilax-board__specimen-count {
+  position: absolute;
+  left: 0;
+  top: calc(clamp(7px, 3.2cqw, 18px) / 2 + 1px);
+  transform: translateX(-50%);
+  color: #fff;
+  font-size: clamp(7px, 2.2cqw, 11px);
   line-height: 1;
-  text-shadow: 0 0 2px rgba(0, 0, 0, 0.85);
+  white-space: nowrap;
+  text-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.9),
+    0 0 4px rgba(0, 0, 0, 0.65);
 }
 
 .bene-tleilax-board--marker-debug .bene-tleilax-board__debug-dot {
