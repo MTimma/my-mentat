@@ -64,17 +64,18 @@ describe('Alt / Option card zoom', () => {
     expect(tsx).toContain('titlePreviewImageIn')
   })
 
-  it('zooms Tleilaxu row cards and the Bene Tleilax board', () => {
+  it('zooms Tleilaxu row cards but not the Bene Tleilax board', () => {
     const row = readFileSync(resolve(root, 'expansions/immortality/components/ImmortalityRow.tsx'), 'utf8')
     const board = readFileSync(resolve(root, 'components/ImageBoard/BeneTleilaxBoardPanel.tsx'), 'utf8')
     const overlay = readFileSync(resolve(root, 'components/ImageBoard/BeneTleilaxBoardOverlay.tsx'), 'utf8')
     expect(row).toContain('data-preview-src={card.image}')
     expect(row).toContain('data-preview-src={reclaimedForces.image}')
-    expect(board).toContain('data-preview-src={boardSrc}')
-    expect(overlay).toContain('withImageZoomHint')
+    expect(board).not.toContain('data-preview-src')
+    expect(board).not.toContain('withImageZoomHint')
+    expect(overlay).not.toContain('withImageZoomHint')
     expect(tsx).toContain("'.immortality-modal__option'")
-    expect(tsx).toContain("'.bene-tleilax-board'")
-    expect(tsx).toContain("'.bene-tleilax-board__open'")
+    expect(tsx).not.toContain("'.bene-tleilax-board'")
+    expect(tsx).not.toContain("'.bene-tleilax-board__open'")
   })
 
   it('zooms turn-history and seat leader portraits to the leader card', () => {

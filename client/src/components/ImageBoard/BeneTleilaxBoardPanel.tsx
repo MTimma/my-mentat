@@ -1,5 +1,4 @@
 import React from 'react'
-import { withImageZoomHint } from '../AltImagePreview/imageZoomHint'
 import type { Player } from '../../types/GameTypes'
 import {
   BENE_TLEILAX_BOARD_SRC,
@@ -96,9 +95,8 @@ const BeneTleilaxBoardPanel: React.FC<BeneTleilaxBoardPanelProps> = ({
         className="bene-tleilax-board__img"
         src={boardSrc}
         alt="Bene Tleilax research and Tleilaxu tracks"
-        title={withImageZoomHint('Bene Tleilax board')}
+        title="Bene Tleilax board"
         draggable={false}
-        data-preview-src={boardSrc}
       />
 
       {choosing ? (

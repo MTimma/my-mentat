@@ -53,6 +53,11 @@ export interface IxBoardOverlayProps {
     onConfigure: () => void
     requiredFilledStacks: number
     showSetupHint?: boolean
+    /**
+     * Embedded play renders the hint in the board tutorial layer (above the Bene Tleilax
+     * preview); set false there so it is not drawn twice. Docked play keeps it here.
+     */
+    renderHint?: boolean
   }
   /** Active player on the main board (used for afford preview when no acquire reward). */
   currentPlayerId: number
@@ -151,7 +156,7 @@ const IxBoardOverlay: React.FC<IxBoardOverlayProps> = ({
       />
 
       <div className="ix-board-overlay__layer">
-        {showSandboxHint ? (
+        {showSandboxHint && sandboxTechSetup?.renderHint !== false ? (
           <SandboxSetupHint
             label={`Pick ${requiredFilledStacks} face-up tech tile${requiredFilledStacks === 1 ? '' : 's'}`}
             anchor="left"

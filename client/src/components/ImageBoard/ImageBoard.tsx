@@ -31,7 +31,12 @@ import {
   dreadnoughtControlPointsFor,
   shippingTrackAnchorsFor,
 } from '../../data/expansionBoardMarkers'
-import { isIxOverlaySpaceId, layoutIxBoardOnStage } from '../../data/ixBoardAnchors'
+import {
+  IX_TECH_TILE_RECTS,
+  isIxOverlaySpaceId,
+  layoutIxBoardOnStage,
+  layoutIxLocalPointPercent,
+} from '../../data/ixBoardAnchors'
 import { SpiceAmountBadge } from '../SpiceAmountBadge/SpiceAmountBadge'
 import {
   INFLUENCE_TRACKS,
@@ -388,9 +393,17 @@ const ImageBoard: React.FC<ImageBoardProps> = ({
         ? rowLeft
         : Math.max(layerRect.left, visibleRight - tleilaxuRoom - 4)
       const pct = (px: number) => `${((px - layerRect.left) / layerRect.width) * 100}%`
+      // The imperium section can be narrow (the Tleilaxu row shares the strip), which
+      // squeezed the centred hint into a tall, skinny box. Size it to the room around
+      // its centre instead, capped so a long label never spans the whole board.
+      const imperiumCenterPx = imperiumRect.left + imperiumRect.width / 2
+      const imperiumRoomPx = Math.max(
+        0,
+        2 * Math.min(imperiumCenterPx - layerRect.left, visibleRight - imperiumCenterPx) - 8
+      )
       const next = {
-        imperiumLeft: pct(imperiumRect.left + imperiumRect.width / 2),
-        imperiumMaxWidth: `${Math.max(0, imperiumRect.width)}px`,
+        imperiumLeft: pct(imperiumCenterPx),
+        imperiumMaxWidth: `${Math.min(imperiumRoomPx, 420)}px`,
         tleilaxuLeft: pct(tleilaxuLeftPx),
         tleilaxuMaxWidth: `${tleilaxuRoom}px`,
         tleilaxuOneLine,
@@ -578,6 +591,28 @@ const ImageBoard: React.FC<ImageBoardProps> = ({
     .filter(Boolean)
     .join(' ')
 
+  /**
+   * Embedded sandbox tech-tile hint. It floats just above the Ix board, but the Bene
+   * Tleilax preview (Immortality) overlaps that spot and paints above the Ix overlay.
+   * Render it in the board tutorial layer instead so it stays in front of the preview
+   * while keeping its Y position just above the RoI board.
+   */
+  const techTileRequiredStacks = sandboxSetup?.sandboxTechRequiredFilledStacks ?? 3
+  const techTileFaceUpCount = (gameStateForMarkers.ixBoard?.stacks ?? []).filter(
+    stack => stack[0]
+  ).length
+  const showEmbeddedTechTileSandboxHint = Boolean(
+    showSandboxSetupHints &&
+      sandboxSetup?.onTechTilesClick &&
+      !ixBoardDocked &&
+      techTileRequiredStacks > 0 &&
+      techTileFaceUpCount < techTileRequiredStacks
+  )
+  const techTileHintPoint = layoutIxLocalPointPercent(
+    (IX_TECH_TILE_RECTS[0]?.left ?? 56) + 35,
+    (IX_TECH_TILE_RECTS[0]?.top ?? 5) - 25
+  )
+
   const ixBoardOverlay =
     riseOfIx ? (
       <IxBoardOverlay
@@ -602,6 +637,7 @@ const ImageBoard: React.FC<ImageBoardProps> = ({
                 onConfigure: sandboxSetup.onTechTilesClick,
                 requiredFilledStacks: sandboxSetup.sandboxTechRequiredFilledStacks ?? 3,
                 showSetupHint: showSandboxSetupHints,
+                renderHint: ixBoardDocked,
               }
             : undefined
         }
@@ -626,17 +662,22 @@ const ImageBoard: React.FC<ImageBoardProps> = ({
   /**
    * Bene Tleilax preview sits on the board art (not the side dock).
    * - Immortality only: reuse the Rise of Ix panel slot.
-   * - With Rise of Ix: tuck it just below the "Board decks & discards" button.
+   * - With Rise of Ix: sit just above the embedded Ix board, centred on it.
    */
   const beneTleilaxEmbedRect = (() => {
     const aspect = 1676 / 1184
+    const ix = layoutIxBoardOnStage()
     if (!riseOfIx) {
-      const ix = layoutIxBoardOnStage()
       return { left: ix.left, top: ix.top, width: ix.width, height: ix.width / aspect }
     }
-    const anchor = stagePoint(BOARD_DECKS_BUTTON_ANCHOR.x, BOARD_DECKS_BUTTON_ANCHOR.y)
-    const width = 16
-    return { left: anchor.x - width / 2, top: anchor.y + 1.5, width, height: width / aspect }
+    const width = 20
+    const height = width / aspect
+    return {
+      left: ix.left + (ix.width - width),
+      top: ix.top - height,
+      width,
+      height,
+    }
   })()
 
   const combatAreaCluster =
@@ -1577,6 +1618,15 @@ const ImageBoard: React.FC<ImageBoardProps> = ({
                       }
                     : { left: 'calc(50% + 19ch)', top: '3%' }
                 }
+              />
+            ) : null}
+            {showEmbeddedTechTileSandboxHint ? (
+              <SandboxSetupHint
+                label={`Pick ${techTileRequiredStacks} face-up tech tile${techTileRequiredStacks === 1 ? '' : 's'}`}
+                anchor="left"
+                size="large"
+                className="sandbox-setup-hint--tech-tiles"
+                style={{ left: `${techTileHintPoint.x}%`, top: `${techTileHintPoint.y}%` }}
               />
             ) : null}
             {showBoardInfoTips && sandboxSetup && showConflictPanel && !hasConflict ? (

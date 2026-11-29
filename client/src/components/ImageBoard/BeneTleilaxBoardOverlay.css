@@ -38,6 +38,8 @@
   text-align: inherit;
   font: inherit;
   color: inherit;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .bene-tleilax-board__open--docked {
@@ -50,6 +52,13 @@
 
 .bene-tleilax-board__open--stacked {
   width: 100%;
+}
+
+/* The global button:focus outline is gold; the board art already reads as
+   clickable, so drop the highlight on this wrapper. */
+.bene-tleilax-board__open:focus,
+.bene-tleilax-board__open:focus-visible {
+  outline: none;
 }
 
 .bene-tleilax-board__open:hover .bene-tleilax-board__open-hint,
