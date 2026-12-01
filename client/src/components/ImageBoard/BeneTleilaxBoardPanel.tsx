@@ -233,10 +233,10 @@ const BeneTleilaxBoardPanel: React.FC<BeneTleilaxBoardPanelProps> = ({
         {showVpBonus && vpPoint ? (
           <span
             className="bene-tleilax-board__vp-bonus"
-            style={{ left: `${vpPoint.x}%`, top: `${vpPoint.y - 5}%` }}
+            style={{ left: `${vpPoint.x + 11}%`, top: `${vpPoint.y + 5}%` }}
             title={`${tleilaxuTrackBonusSpice} spice bonus (first to reach)`}
           >
-            +{tleilaxuTrackBonusSpice}
+            {tleilaxuTrackBonusSpice}
             <img src="/icon/spice.png" alt="" className="bene-tleilax-board__spice-icon" />
           </span>
         ) : null}

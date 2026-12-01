@@ -99,13 +99,25 @@ describe('Immortality — Tleilaxu track', () => {
     expect(state.players[0].spice).toBe(10) // first space has no bonus
   })
 
-  it('claims the 2-spice first-player bonus when first reaching the VP space', () => {
+  it('claims the 2-spice first-player bonus when first reaching the spice-bonus space', () => {
     let state = immortalityState()
     state = advanceTleilaxuTrack(state, 0, 4, applyPrimitiveReward)
     expect(state.players[0].tleilaxuStep).toBe(4)
-    expect(state.players[0].victoryPoints).toBe(1) // VP-space bonus
+    expect(state.players[0].victoryPoints).toBe(1) // step-4 VP
+    expect(state.players[0].spice).toBe(12) // 10 base + 2 first-player spice
     expect(state.tleilaxuTrackBonusClaimed).toBe(true)
     expect(state.tleilaxuTrackBonusSpice).toBe(0)
+  })
+
+  it('does not award the setup spice on the second VP space (step 7)', () => {
+    let state = immortalityState()
+    state = setTleilaxuStep(state, 0, 6) // jump past step 4 without claiming
+    const before = state.players[0].spice
+    state = advanceTleilaxuTrack(state, 0, 1, applyPrimitiveReward)
+    expect(state.players[0].tleilaxuStep).toBe(7)
+    expect(state.players[0].victoryPoints).toBe(1) // step-7 VP
+    expect(state.tleilaxuTrackBonusClaimed).toBe(false)
+    expect(state.players[0].spice).toBe(before)
   })
 
   it('does not grant the setup spice twice', () => {

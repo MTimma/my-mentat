@@ -13,7 +13,7 @@ import type { BoardSetId, ExpansionBoardLayer, InnerPoint, InnerRect } from '../
 
 /** Research Station overlay (`board/immortality/research_station.png`) per base. */
 const RESEARCH_STATION_OVERLAY_RECT: Partial<Record<BoardSetId, InnerRect>> = {
-  imperium: { left: 41, top: 34, width: 18, height: 12 },
+  imperium: { left: 42, top: 36, width: 15.5, height: 9 },
 }
 
 /**
@@ -35,13 +35,13 @@ export interface ImmortalityPanelAnchors {
 const PANEL_ANCHORS: Partial<Record<BoardSetId, ImmortalityPanelAnchors>> = {
   imperium: {
     panelRect: { left: 2, top: 50, width: 30, height: 30 },
-    tleilaxuLaneY: [9, 12, 15, 18],
+    tleilaxuLaneY: [5, 10, 15, 20],
     // Rectangle corners: top-left, top-right, bottom-left, bottom-right.
     researchLaneOffset: [
-      { x: -1.7, y: -1.9 },
-      { x: 1.7, y: -1.9 },
-      { x: -1.7, y: 1.9 },
-      { x: 1.7, y: 1.9 },
+      { x: -2.5, y: -3.0 },
+      { x: 2.5, y: -3.0 },
+      { x: -2.5, y: 3.0 },
+      { x: 2.5, y: 3.0 },
     ],
   },
 }
@@ -101,15 +101,14 @@ export const RESEARCH_GENE_MARKERS: Record<1 | 2, InnerPoint> = {
 
 /** Tleilaxu linear track — step index → local % on the top strip. */
 export const TLEILAXU_STEP_POSITIONS: Record<number, InnerPoint> = {
-  0: { x: 7, y: 12 },
-  1: { x: 17, y: 12 },
-  2: { x: 27, y: 12 },
-  3: { x: 37, y: 12 },
-  4: { x: 47, y: 12 },
-  5: { x: 57, y: 12 },
-  6: { x: 67, y: 12 },
-  7: { x: 77, y: 12 },
-  8: { x: 87, y: 12 },
+  0: { x: 8.5, y: 12 },
+  1: { x: 20, y: 12 },
+  2: { x: 33, y: 12 },
+  3: { x: 43, y: 12 },
+  4: { x: 55, y: 12 },
+  5: { x: 75, y: 12 },
+  6: { x: 84.5, y: 12 },
+  7: { x: 93.5, y: 12 },
 }
 
 export const TLEILAXU_VP_STEP = 4
@@ -130,10 +129,10 @@ const DEFAULT_TLEILAXU_LANES = [9, 12, 15, 18]
 
 /** Rectangle corners used when a board set has no research-lane anchors. */
 const DEFAULT_RESEARCH_LANE_OFFSET: InnerPoint[] = [
-  { x: -1.7, y: -1.9 },
-  { x: 1.7, y: -1.9 },
-  { x: -1.7, y: 1.9 },
-  { x: 1.7, y: 1.9 },
+  { x: -2.5, y: -3.0 },
+  { x: 2.5, y: -3.0 },
+  { x: -2.5, y: 3.0 },
+  { x: 2.5, y: 3.0 },
 ]
 
 /**
@@ -145,6 +144,17 @@ const RESEARCH_START_LANE_OFFSET: InnerPoint[] = [
   { x: 0, y: -2.5 },
   { x: 0, y: 6.5 },
   { x: 0, y: 15.0 },
+]
+
+/**
+ * Step 0 is the shared start, so players there form a 2×2 square around the
+ * printed start point instead of stacking in a vertical column.
+ */
+const TLEILAXU_START_LANE_OFFSET: InnerPoint[] = [
+  { x: -3, y: -4 },
+  { x: 3.5, y: -4 },
+  { x: -3, y: 4.5 },
+  { x: 3.5, y: 4.5 },
 ]
 
 export function researchTokenPosition(
@@ -170,6 +180,10 @@ export function tleilaxuTokenPosition(
 ): InnerPoint {
   const clamped = Math.max(0, Math.min(8, step ?? 0))
   const base = TLEILAXU_STEP_POSITIONS[clamped] ?? TLEILAXU_STEP_POSITIONS[0]
+  if (clamped === 0) {
+    const offset = TLEILAXU_START_LANE_OFFSET[playerLaneIndex] ?? { x: 0, y: 0 }
+    return { x: base.x + offset.x, y: base.y + offset.y }
+  }
   const anchors = immortalityPanelAnchors(boardSet)
   const laneY = anchors?.tleilaxuLaneY[playerLaneIndex] ?? DEFAULT_TLEILAXU_LANES[playerLaneIndex] ?? base.y
   return { x: base.x, y: laneY }

@@ -98,7 +98,7 @@ function applyResearchNodeBonus(
 
 /**
  * Advance the linear Tleilaxu track by `count`, applying each entered space's
- * bonus via the provided reward applier. Claims the first-player VP-space spice.
+ * bonus via the provided reward applier. Claims the first-player spice-bonus space.
  */
 export function advanceTleilaxuTrack(
   state: GameState,
@@ -118,8 +118,8 @@ export function advanceTleilaxuTrack(
     pushGain(next, playerId, 1, RewardType.TLEILAXU, 'Tleilaxu track')
 
     const space = tleilaxuSpace(step)
-    // First player to reach the VP space takes the 2 setup spice bonus.
-    if (space?.victoryPoint && !next.tleilaxuTrackBonusClaimed && (next.tleilaxuTrackBonusSpice ?? 0) > 0) {
+    // First player to reach the spice-bonus space takes the 2 setup spice.
+    if (space?.firstSpiceBonus && !next.tleilaxuTrackBonusClaimed && (next.tleilaxuTrackBonusSpice ?? 0) > 0) {
       const bonus = next.tleilaxuTrackBonusSpice ?? 0
       next = { ...next, tleilaxuTrackBonusClaimed: true, tleilaxuTrackBonusSpice: 0 }
       next = applyReward(next, { spice: bonus }, playerId, IMMORTALITY_SOURCE.tleilaxu)

@@ -38,6 +38,6 @@ export interface TleilaxuTrackSpace {
   step: number
   /** Bonus gained on entering this space. */
   bonus?: Reward
-  /** This space awards a Victory Point (and the first-player setup spice bonus). */
-  victoryPoint?: boolean
+  /** First player to reach this space takes the setup spice bonus (step 4 only). */
+  firstSpiceBonus?: boolean
 }
