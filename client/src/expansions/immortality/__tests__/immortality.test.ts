@@ -140,15 +140,32 @@ describe('Immortality — research track', () => {
   })
 
   it('defers a branch choice and resolves it', () => {
-    let state = immortalityState()
+    let state = { ...immortalityState(), canEndTurn: true }
     state = advanceResearch(state, 0, 2, applyPrimitiveReward)
     // r0 -> r1 (single), then r1 forks (r2a/r2b) -> pending with 1 remaining
     expect(state.players[0].researchNodeId).toBe('r1')
-    expect(state.pendingResearchAdvance).toEqual({ playerId: 0, remaining: 1 })
+    expect(state.pendingResearchAdvance).toMatchObject({ playerId: 0, remaining: 1 })
+    // A pending branch choice blocks ending the turn.
+    expect(state.canEndTurn).toBe(false)
 
     state = resolveResearchBranch(state, 0, 'r2a', applyPrimitiveReward)
     expect(state.players[0].researchNodeId).toBe('r2a')
     expect(state.pendingResearchAdvance).toBeNull()
+  })
+
+  it('unlocks End Turn once the branch choice is resolved', () => {
+    let state = atResearchNode('r1')
+    state = {
+      ...state,
+      currTurn: { playerId: 0, type: TurnType.ACTION, agentSpaceId: 7 },
+      pendingResearchAdvance: { playerId: 0, remaining: 1 },
+      canEndTurn: false,
+    }
+
+    state = resolveResearchBranch(state, 0, 'r2a', applyPrimitiveReward)
+
+    expect(state.pendingResearchAdvance).toBeNull()
+    expect(state.canEndTurn).toBe(true)
   })
 
   it('reports gene level reached', () => {
@@ -180,7 +197,7 @@ describe('Immortality — research track', () => {
 
     // r6b forks to r7b/r7c; choose the costed r7b node.
     state = advanceResearch(state, 0, 1, applyPrimitiveReward)
-    expect(state.pendingResearchAdvance).toEqual({ playerId: 0, remaining: 1 })
+    expect(state.pendingResearchAdvance).toMatchObject({ playerId: 0, remaining: 1 })
     state = resolveResearchBranch(state, 0, 'r7b', applyPrimitiveReward)
 
     expect(state.players[0].researchNodeId).toBe('r7b')
@@ -233,13 +250,13 @@ describe('Immortality — research track', () => {
     let state = atResearchNode('r2a')
     state = advanceResearch(state, 0, 1, applyNestedTrackReward)
     // r2a forks to r3a/r3b.
-    expect(state.pendingResearchAdvance).toEqual({ playerId: 0, remaining: 1 })
+    expect(state.pendingResearchAdvance).toMatchObject({ playerId: 0, remaining: 1 })
 
     state = resolveResearchBranch(state, 0, 'r3a', applyNestedTrackReward)
     expect(state.players[0].researchNodeId).toBe('r3a')
     // r3a's bonus is +1 Research, so the token must stop at the r4a/r4b fork
     // instead of the choice being swallowed.
-    expect(state.pendingResearchAdvance).toEqual({ playerId: 0, remaining: 1 })
+    expect(state.pendingResearchAdvance).toMatchObject({ playerId: 0, remaining: 1 })
 
     state = resolveResearchBranch(state, 0, 'r4a', applyNestedTrackReward)
     expect(state.players[0].researchNodeId).toBe('r4a')
@@ -249,7 +266,7 @@ describe('Immortality — research track', () => {
   it('chains a node bonus through a single-branch node', () => {
     let state = atResearchNode('r3c')
     state = advanceResearch(state, 0, 1, applyNestedTrackReward)
-    expect(state.pendingResearchAdvance).toEqual({ playerId: 0, remaining: 1 }) // r4b/r4c
+    expect(state.pendingResearchAdvance).toMatchObject({ playerId: 0, remaining: 1 }) // r4b/r4c
 
     // r4c's bonus is +1 Research and it only leads to r5c.
     state = resolveResearchBranch(state, 0, 'r4c', applyNestedTrackReward)
@@ -261,7 +278,7 @@ describe('Immortality — research track', () => {
     let state = atResearchNode('r2a')
     state = advanceResearch(state, 0, 1, applyNestedTrackReward)
     state = advanceResearch(state, 0, 1, applyNestedTrackReward)
-    expect(state.pendingResearchAdvance).toEqual({ playerId: 0, remaining: 2 })
+    expect(state.pendingResearchAdvance).toMatchObject({ playerId: 0, remaining: 2 })
   })
 })
 
@@ -881,16 +898,16 @@ describe('Immortality — track rewards from cards', () => {
     state = applyGameAction(state, { type: 'CLAIM_ALL_REWARDS', playerId: 0 })
     // r2a forks to r3a/r3b: both rewards are owed at the fork, not just one.
     expect(state.players[0].researchNodeId).toBe('r2a')
-    expect(state.pendingResearchAdvance).toEqual({ playerId: 0, remaining: 2 })
+    expect(state.pendingResearchAdvance).toMatchObject({ playerId: 0, remaining: 2 })
 
     state = applyGameAction(state, { type: 'ADVANCE_RESEARCH', playerId: 0, nodeId: 'r3a' })
     // r3a's +1 Research must stop at the r4a/r4b fork and keep the other advance.
     expect(state.players[0].researchNodeId).toBe('r3a')
-    expect(state.pendingResearchAdvance).toEqual({ playerId: 0, remaining: 2 })
+    expect(state.pendingResearchAdvance).toMatchObject({ playerId: 0, remaining: 2 })
 
     state = applyGameAction(state, { type: 'ADVANCE_RESEARCH', playerId: 0, nodeId: 'r4a' })
     expect(state.players[0].researchNodeId).toBe('r4a')
-    expect(state.pendingResearchAdvance).toEqual({ playerId: 0, remaining: 1 })
+    expect(state.pendingResearchAdvance).toMatchObject({ playerId: 0, remaining: 1 })
   })
 
   it('Experimentation reveal grants a specimen when claimed', () => {

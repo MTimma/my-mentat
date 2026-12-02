@@ -66,32 +66,33 @@ export const BENE_TLEILAX_BOARD_SRC = 'board/immortality/bene_tleilax_board.avif
  */
 export const RESEARCH_NODE_POSITIONS: Record<string, InnerPoint> = {
   r0: { x: 4, y: 50 },
-  r1: { x: 14.5, y: 50 },
-  r2a: { x: 25, y: 39.2 },
-  r2b: { x: 25, y: 58.2 },
-  r3a: { x: 36.5, y: 30 },
-  r3b: { x: 36.5, y: 48.2 },
-  r3c: { x: 36.5, y: 65 },
-  r4a: { x: 47, y: 40 },
-  r4b: { x: 47, y: 58.2 },
-  r4c: { x: 47, y: 76.4 },
-  r5a: { x: 58.0, y: 30.0 },
-  r5b: { x: 58.0, y: 48.2 },
-  r5c: { x: 58.0, y: 65.0 },
-  r6a: { x: 69.4, y: 40.0 },
-  r6b: { x: 69.4, y: 55.0 },
-  r6c: { x: 69.4, y: 75.0 },
-  r7a: { x: 80.0, y: 30.0 },
-  r7b: { x: 80.0, y: 48.2 },
-  r7c: { x: 80.0, y: 65.0 },
-  r8a: { x: 92.0, y: 40.0 },
-  r8b: { x: 92.0, y: 55.0 },
-  r8c: { x: 92.0, y: 75.0 },
+  r1: { x: 14.5, y: 52 },
+  r2a: { x: 25.3, y: 43 },
+  r2b: { x: 25.3, y: 61 },
+  r3a: { x: 36.3, y: 34 },
+  r3b: { x: 36.3, y: 52 },
+  r3c: { x: 36.3, y: 70 },
+  r4a: { x: 47.3, y: 43.3 },
+  r4b: { x: 47.3, y: 61.3 },
+  r4c: { x: 47.3, y: 79.1 },
+  r5a: { x: 58.4, y: 34.5 },
+  r5b: { x: 58.4, y: 52.4 },
+  r5c: { x: 58.4, y: 70.3 },
+  r6a: { x: 69.4, y: 43.3 },
+  r6b: { x: 69.4, y: 61.3 },
+  r6c: { x: 69.4, y: 79.1 },
+  r7a: { x: 80.3, y: 34.5 },
+  r7b: { x: 80.3, y: 52.4 },
+  r7c: { x: 80.3, y: 70.3 },
+  r8a: { x: 92.0, y: 44.0 },
+  r8b: { x: 92.0, y: 61.5 },
+  r8c: { x: 92.0, y: 79.0 },
   
 }
 
 /** Flat-top hex hit size, local % of the Bene Tleilax board. */
-export const RESEARCH_CELL_HIT = { width: 8.6, height: 11.2 }
+// export const RESEARCH_CELL_HIT = { width: 8.6, height: 11.2 }
+export const RESEARCH_CELL_HIT = { width: 12, height: 17 }
 
 /** Gene-unlock indicator positions on the research grid. */
 export const RESEARCH_GENE_MARKERS: Record<1 | 2, InnerPoint> = {

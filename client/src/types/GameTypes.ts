@@ -951,6 +951,8 @@ export interface GameState {
     playerId: number
     /** Remaining research advances still owed after the current decision. */
     remaining: number
+    /** Source that triggered the advance, so a resolved branch keeps its attribution. */
+    source?: { type: GainSource; id: number; name: string }
   } | null
   /**
    * Immortality — active graft pairing for the current Agent turn: the two card

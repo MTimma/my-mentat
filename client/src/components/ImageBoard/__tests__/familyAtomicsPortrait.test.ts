@@ -5,6 +5,7 @@ import { resolve } from 'node:path'
 describe('Family Atomics portrait and turn control', () => {
   const root = resolve(__dirname, '../../..')
   const cluster = readFileSync(resolve(root, 'components/ImageBoard/CombatAreaCluster.tsx'), 'utf8')
+  const chrome = readFileSync(resolve(root, 'components/ImageBoard/CombatSeatTurnChrome.tsx'), 'utf8')
   const boardCss = readFileSync(resolve(root, 'components/ImageBoard/ImageBoard.css'), 'utf8')
   const seatCss = readFileSync(resolve(root, 'components/ImageBoard/CombatSeatTurnChrome.css'), 'utf8')
 
@@ -27,5 +28,12 @@ describe('Family Atomics portrait and turn control', () => {
       /\.birdseye-seat__utils \.birdseye-seat-btn\.birdseye-seat-btn--atomics \{[\s\S]*?width:\s*1\.65rem/
     )
     expect(seatCss).toContain('grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;')
+  })
+
+  it('lets the atomics button fill the empty tech slot when only base + Immortality are active', () => {
+    expect(chrome).toContain('birdseye-seat__utils--atomics-only')
+    expect(seatCss).toMatch(
+      /\.birdseye-seat__utils--atomics-only \.birdseye-seat-btn\.birdseye-seat-btn--atomics \{[\s\S]*?width:\s*100%/
+    )
   })
 })

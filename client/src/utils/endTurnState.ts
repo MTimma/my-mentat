@@ -19,6 +19,8 @@ export interface EndTurnButtonStateInput {
   influenceBoardSelectionActive?: boolean
   /** Card selected for an agent turn but agent not placed yet. */
   agentPlacementPending?: boolean
+  /** Immortality — a research-track branch choice is owed. */
+  pendingResearchAdvance?: GameState['pendingResearchAdvance']
 }
 
 /**
@@ -63,10 +65,12 @@ export function getEndTurnButtonState({
   memnonHighCouncilSelectionActive,
   influenceBoardSelectionActive = false,
   agentPlacementPending = false,
+  pendingResearchAdvance,
 }: EndTurnButtonStateInput): { disabled: boolean; title?: string } {
   const hasOpponentDiscard = Boolean(opponentDiscardState)
   const hasUnresolvedPendingRewards = pendingRewards.some(r => !r.disabled)
   const hasPendingChoicesToResolve = pendingChoices.length > 0
+  const hasPendingResearchAdvance = Boolean(pendingResearchAdvance)
   const selectionBlocksEndTurn =
     voiceSelectionActive ||
     masterstrokeSelectionActive ||
@@ -79,10 +83,13 @@ export function getEndTurnButtonState({
     hasUnresolvedPendingRewards ||
     hasOpponentDiscard ||
     hasPendingChoicesToResolve ||
+    hasPendingResearchAdvance ||
     selectionBlocksEndTurn
 
   let title: string | undefined
-  if (disabled && canEndTurn && !agentPlacementPending) {
+  if (disabled && hasPendingResearchAdvance) {
+    title = 'Choose a research branch before ending your turn.'
+  } else if (disabled && canEndTurn && !agentPlacementPending) {
     if (hasUnresolvedPendingRewards) {
       title = 'Claim or resolve all pending rewards before ending your turn.'
     } else if (hasOpponentDiscard) {

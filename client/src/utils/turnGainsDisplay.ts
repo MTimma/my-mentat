@@ -874,6 +874,15 @@ function sourceGroupKey(
   if (groupingGain.source === GainSource.CARD) {
     return `${groupingGain.source}:${groupTitle}:${groupingGain.playerId}`
   }
+  // Immortality track gains carry the triggering source's name (e.g. a card
+  // granting Research, or a research node granting Tleilaxu), so keep those
+  // rows separate by title instead of collapsing every track gain together.
+  if (
+    groupingGain.source === GainSource.RESEARCH_TRACK ||
+    groupingGain.source === GainSource.TLEILAXU_TRACK
+  ) {
+    return `${groupingGain.source}:${groupTitle}:${groupingGain.playerId}`
+  }
   return `${groupingGain.source}:${groupingGain.sourceId}`
 }
 

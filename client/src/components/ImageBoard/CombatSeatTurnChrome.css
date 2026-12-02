@@ -331,6 +331,23 @@
   overflow: hidden;
 }
 
+/* Base + Immortality (no Rise of Ix): no tech button, so let the atomics
+   button fill the empty slot instead of leaving a gap. */
+.birdseye-seat__utils--atomics-only .birdseye-seat-btn.birdseye-seat-btn--atomics {
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+}
+
+.combat-area-cluster--column
+  .birdseye-seat__controls-stack
+  .birdseye-seat__utils--atomics-only
+  .birdseye-seat-btn.birdseye-seat-btn--atomics {
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+}
+
 .birdseye-seat__controls-row {
   display: flex;
   flex-direction: column;

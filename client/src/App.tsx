@@ -1224,6 +1224,7 @@ const GameContent = ({
     memnonHighCouncilSelectionActive: Boolean(memnonHighCouncilRewardId),
     influenceBoardSelectionActive,
     agentPlacementPending,
+    pendingResearchAdvance: gameState.pendingResearchAdvance,
   })
 
   const showFooterEndTurn = Boolean(

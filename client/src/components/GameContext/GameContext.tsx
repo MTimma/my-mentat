@@ -2000,10 +2000,10 @@ function applyChoiceReward(
       // space-bonus rewards) operate on current state, then re-read it.
       newState.players = newState.players.map(p => (p.id === playerId ? player : p))
       if (reward.tleilaxu) {
-        newState = advanceTleilaxuTrack(newState, playerId, reward.tleilaxu, applyChoiceReward)
+        newState = advanceTleilaxuTrack(newState, playerId, reward.tleilaxu, applyChoiceReward, gainSource)
       }
       if (reward.research) {
-        newState = advanceResearch(newState, playerId, reward.research, applyChoiceReward)
+        newState = advanceResearch(newState, playerId, reward.research, applyChoiceReward, gainSource)
       }
       player = newState.players.find(p => p.id === playerId) ?? player
     }

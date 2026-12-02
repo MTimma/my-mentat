@@ -154,6 +154,13 @@
   outline: none;
 }
 
+/* ?markerDebug=1 — the choice-cell hex drawn inside each research anchor,
+   purely visual (no hit area, no click). */
+.bene-tleilax-board__cell--debug {
+  pointer-events: none;
+  cursor: default;
+}
+
 .bene-tleilax-board__cell--current {
   background: rgba(255, 196, 70, 0.45);
   box-shadow:
@@ -242,13 +249,12 @@
   z-index: 6;
 }
 
-/* ?markerDebug=1 — every research-node anchor. Outline is the cell hit box; the dot is the tracker center. */
+/* ?markerDebug=1 — every research-node anchor. The hexagon is the cell form;
+   the dot is the tracker center. */
 .bene-tleilax-board__debug-anchor {
   position: absolute;
   box-sizing: border-box;
   transform: translate(-50%, -50%);
-  outline: 2px dashed rgba(0, 220, 255, 0.95);
-  background: rgba(0, 220, 255, 0.1);
   pointer-events: none;
 }
 

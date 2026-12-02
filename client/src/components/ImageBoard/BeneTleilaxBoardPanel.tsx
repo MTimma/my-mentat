@@ -58,7 +58,7 @@ const BeneTleilaxBoardPanel: React.FC<BeneTleilaxBoardPanelProps> = ({
   markerDebug = false,
   interactive = false,
   choiceNodeIds,
-  showChoiceLabels = true,
+  showChoiceLabels = false,
   onResearchNodeSelect,
   onTleilaxuStepSelect,
 }) => {
@@ -255,6 +255,11 @@ const BeneTleilaxBoardPanel: React.FC<BeneTleilaxBoardPanelProps> = ({
                 height: `${RESEARCH_CELL_HIT.height}%`,
               }}
             >
+              {/* Visual form of the selectable research cell, without click handling. */}
+              <span
+                className="bene-tleilax-board__cell bene-tleilax-board__cell--debug"
+                data-testid={`research-cell-preview-${id}`}
+              />
               <span
                 className="bene-tleilax-board__debug-dot bene-tleilax-board__debug-dot--research"
                 data-marker="research-node"

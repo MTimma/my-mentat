@@ -27,6 +27,8 @@ export const REWARD_ICON_MAP: Partial<Record<RewardType, string>> = {
   [RewardType.PERSUASION]: 'icon/persuasion.png',
   [RewardType.DREADNOUGHT]: 'icon/dreadnought_card.png',
   [RewardType.FREIGHTER]: 'icon/shipping.png',
+  [RewardType.RESEARCH]: 'icon/research.png',
+  [RewardType.TLEILAXU]: 'icon/tleilaxu.png',
 }
 
 /**

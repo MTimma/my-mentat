@@ -339,6 +339,7 @@ export function BirdseyeUtilControls({
       className={[
         'birdseye-seat__utils',
         actions.showFamilyAtomics && actions.showTech ? 'birdseye-seat__utils--with-atomics' : '',
+        actions.showFamilyAtomics && !actions.showTech ? 'birdseye-seat__utils--atomics-only' : '',
       ]
         .filter(Boolean)
         .join(' ')}

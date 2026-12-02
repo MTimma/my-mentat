@@ -9,12 +9,16 @@ import {
   RESEARCH_NODES,
 } from './researchTrack'
 import { clampTleilaxuStep, tleilaxuSpace, TLEILAXU_TRACK_MAX_STEP } from './tleilaxuTrack'
+import { computeCanEndTurn } from '../../utils/endTurnState'
 import type { GeneLevel } from './types'
+
+type GainSourceInfo = { type: GainSource; id: number; name: string }
 
 const IMMORTALITY_SOURCE = {
   research: { type: GainSource.RESEARCH_TRACK, id: 0, name: 'Research track' },
   tleilaxu: { type: GainSource.TLEILAXU_TRACK, id: 0, name: 'Tleilaxu track' },
-}
+  specimen: { type: GainSource.CARD, id: 0, name: 'Specimen' },
+} satisfies Record<string, GainSourceInfo>
 
 /** Apply one player update immutably into the players array. */
 function withPlayer(state: GameState, playerId: number, update: (p: Player) => Player): GameState {
@@ -24,14 +28,20 @@ function withPlayer(state: GameState, playerId: number, update: (p: Player) => P
   }
 }
 
-function pushGain(state: GameState, playerId: number, amount: number, type: RewardType, name: string): void {
+function pushGain(
+  state: GameState,
+  playerId: number,
+  amount: number,
+  type: RewardType,
+  source: GainSourceInfo
+): void {
   if (!amount) return
   state.gains.push({
     playerId,
     round: state.currentRound,
-    source: GainSource.CARD,
-    sourceId: 0,
-    name,
+    source: source.type,
+    sourceId: source.id,
+    name: source.name,
     amount,
     type,
   })
@@ -46,7 +56,7 @@ export function playerGeneLevel(player: Player): GeneLevel {
 export function applySpecimenReward(state: GameState, playerId: number, count: number): GameState {
   if (!count) return state
   const next = withPlayer(state, playerId, p => ({ ...p, specimens: (p.specimens ?? 0) + count }))
-  pushGain(next, playerId, count, RewardType.SPECIMEN, 'Specimen')
+  pushGain(next, playerId, count, RewardType.SPECIMEN, IMMORTALITY_SOURCE.specimen)
   return next
 }
 
@@ -104,7 +114,8 @@ export function advanceTleilaxuTrack(
   state: GameState,
   playerId: number,
   count: number,
-  applyReward: ApplyReward
+  applyReward: ApplyReward,
+  source: GainSourceInfo = IMMORTALITY_SOURCE.tleilaxu
 ): GameState {
   if (!count) return state
   let next = state
@@ -115,7 +126,7 @@ export function advanceTleilaxuTrack(
   for (let i = 0; i < count && step < TLEILAXU_TRACK_MAX_STEP; i++) {
     step = clampTleilaxuStep(step + 1)
     next = withPlayer(next, playerId, p => ({ ...p, tleilaxuStep: step }))
-    pushGain(next, playerId, 1, RewardType.TLEILAXU, 'Tleilaxu track')
+    pushGain(next, playerId, 1, RewardType.TLEILAXU, source)
 
     const space = tleilaxuSpace(step)
     // First player to reach the spice-bonus space takes the 2 setup spice.
@@ -161,7 +172,8 @@ export function advanceResearch(
   state: GameState,
   playerId: number,
   count: number,
-  applyReward: ApplyReward
+  applyReward: ApplyReward,
+  source: GainSourceInfo = IMMORTALITY_SOURCE.research
 ): GameState {
   if (!count) return state
   let next = state
@@ -183,16 +195,26 @@ export function advanceResearch(
     if (options.length > 1) {
       // Defer to the UI to pick the branch; carry remaining advances, plus any
       // decision this player already owes (several research rewards can land
-      // before the choice is made).
+      // before the choice is made). Keep the triggering source so the resolved
+      // gain is still attributed to the card/node that granted the Research.
+      const existing = next.pendingResearchAdvance
+      const pendingSource =
+        existing && existing.playerId === playerId ? existing.source : undefined
       return {
         ...next,
-        pendingResearchAdvance: { playerId, remaining: pendingResearchOwed(next, playerId) + remaining },
+        pendingResearchAdvance: {
+          playerId,
+          remaining: pendingResearchOwed(next, playerId) + remaining,
+          source: pendingSource ?? source,
+        },
+        // The player must pick a branch before the turn can end.
+        canEndTurn: false,
       }
     }
 
     const targetId = options[0]
     next = withPlayer(next, playerId, p => ({ ...p, researchNodeId: targetId }))
-    pushGain(next, playerId, 1, RewardType.RESEARCH, 'Research track')
+    pushGain(next, playerId, 1, RewardType.RESEARCH, source)
     next = applyResearchNodeBonus(next, playerId, targetId, applyReward)
     // A node bonus can itself grant Research (e.g. r4c) and stop at a fork;
     // fold those owed advances back into this loop instead of dropping them.
@@ -240,7 +262,8 @@ export function resolveResearchBranch(
   state: GameState,
   playerId: number,
   chosenNodeId: string,
-  applyReward: ApplyReward
+  applyReward: ApplyReward,
+  source: GainSourceInfo = IMMORTALITY_SOURCE.research
 ): GameState {
   const pending = state.pendingResearchAdvance
   if (!pending || pending.playerId !== playerId) return state
@@ -248,9 +271,12 @@ export function resolveResearchBranch(
   if (!player) return state
   if (!nextResearchNodes(player.researchNodeId).includes(chosenNodeId)) return state
 
+  // Prefer the source recorded when the branch was deferred (e.g. the card that
+  // granted the Research) over the generic track source.
+  const gainSource = pending.source ?? source
   let next = withPlayer(state, playerId, p => ({ ...p, researchNodeId: chosenNodeId }))
   next = { ...next, pendingResearchAdvance: null }
-  pushGain(next, playerId, 1, RewardType.RESEARCH, 'Research track')
+  pushGain(next, playerId, 1, RewardType.RESEARCH, gainSource)
   next = applyResearchNodeBonus(next, playerId, chosenNodeId, applyReward)
   // The chosen node's bonus may grant more Research (r3a, r4c, r5a). Keep the
   // advances it still owes instead of clearing them with this decision.
@@ -259,7 +285,9 @@ export function resolveResearchBranch(
 
   const remaining = pending.remaining - 1 + nested.owed
   if (remaining > 0) {
-    next = advanceResearch(next, playerId, remaining, applyReward)
+    next = advanceResearch(next, playerId, remaining, applyReward, gainSource)
   }
-  return next
+  // Clearing the branch choice can remove the last thing blocking End Turn;
+  // recompute so the button unlocks without needing another action.
+  return { ...next, canEndTurn: computeCanEndTurn(next) }
 }
