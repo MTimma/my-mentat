@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { GamePhase } from '../../types/GameTypes'
+import { GamePhase, type IntrigueCard } from '../../types/GameTypes'
 import { getFreshDefaultGameState } from '../../components/GameContext/GameContext'
+import { makePlayer } from '../../components/GameContext/__tests__/_helpers'
 import {
   clampHistoryViewIndex,
   hasEndgameRowContent,
@@ -15,7 +16,7 @@ describe('endgameHistoryDisplay', () => {
       ...getFreshDefaultGameState(),
       phase: GamePhase.END_GAME,
       endgameWinners: [0],
-      endgameRevealedIntrigue: { 0: [{ id: 1, name: 'Corner', image: '', agentIcons: [], type: 'endgame' as const, description: '' }] },
+      endgameRevealedIntrigue: { 0: [{ id: 1, name: 'Corner', image: '', agentIcons: [], type: 'endgame' as const, description: '' }] as IntrigueCard[] },
     }
     const historyRow = {
       ...getFreshDefaultGameState(),
@@ -27,6 +28,28 @@ describe('endgameHistoryDisplay', () => {
     const merged = mergeEndgameHistoryRow(historyRow, current, true)
     expect(merged.endgameWinners).toEqual([0])
     expect(hasEndgameRowContent(merged)).toBe(true)
+  })
+
+  it('takes live players so intrigueCount matches the revealed cards', () => {
+    const current = {
+      ...getFreshDefaultGameState(),
+      phase: GamePhase.END_GAME,
+      players: [makePlayer(0, { intrigueCount: 0 })],
+      endgameRevealedIntrigue: {
+        0: [{ id: 1, name: 'Corner', image: '', agentIcons: [], type: 'endgame' as const, description: '' }] as IntrigueCard[],
+      },
+    }
+    const historyRow = {
+      ...getFreshDefaultGameState(),
+      historyEntryKind: 'endgame' as const,
+      endgameWinners: null,
+      endgameRevealedIntrigue: {},
+      players: [makePlayer(0, { intrigueCount: 1 })],
+    }
+
+    const merged = mergeEndgameHistoryRow(historyRow, current, true)
+    expect(merged.players[0].intrigueCount).toBe(0)
+    expect(merged.endgameRevealedIntrigue?.[0]?.length).toBe(1)
   })
 
   it('hides the live row when the last history row is a complete endgame snapshot', () => {

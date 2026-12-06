@@ -89,6 +89,9 @@ interface TurnHistoryProps {
   /** Replace the current session with a loaded SaveDoc (in-game debug load). */
   onLoadSave?: LoadSaveFn
   hideLiveTurn?: boolean
+  /** Show a full-width bar at the bottom to reopen the endgame results modal. */
+  showEndgameToggle?: boolean
+  onOpenEndgame?: () => void
 }
 
 const PlayerOverviewIcon = () => (
@@ -118,6 +121,8 @@ const TurnHistory: React.FC<TurnHistoryProps> = ({
   topSlot,
   onLoadSave,
   hideLiveTurn = false,
+  showEndgameToggle = false,
+  onOpenEndgame,
 }) => {
   const redo = useTurnHistoryEdit()
   const isDocked = layout === 'docked'
@@ -614,7 +619,10 @@ const TurnHistory: React.FC<TurnHistoryProps> = ({
           <SetupSnapshotPreview imperiumRow={turn.imperiumRow} currentConflict={turn.currentConflict} />
         ) : null}
         {isEndgameEntry && renderEndgameRevealsByPlayer(turn)}
-        {(showHistoryGains || isConflictRewardsEntry || isLegacyCombinedCombatHistoryEntry(turn)) &&
+        {(showHistoryGains ||
+          isConflictRewardsEntry ||
+          isLegacyCombinedCombatHistoryEntry(turn) ||
+          isEndgameEntry) &&
           showStandardGains &&
           renderStandardGainsBlock(turn, {
             groupGainsByPlayer,
@@ -811,15 +819,18 @@ const TurnHistory: React.FC<TurnHistoryProps> = ({
     }
 
     const turn = turns[index]
+    const isEndgameRow = turn.historyEntryKind === 'endgame'
     const isReplayMetaRow =
       turn.historyEntryKind === 'combat' ||
       turn.historyEntryKind === 'conflict-rewards' ||
-      turn.historyEntryKind === 'endgame'
+      isEndgameRow
     if (isReplayMetaRow && viewingTurnIndex === index) {
+      if (isEndgameRow) onOpenEndgame?.()
       if (!hideLiveTurn) onReturnToCurrent()
       return
     }
 
+    if (isEndgameRow) onOpenEndgame?.()
     onTurnChange(index)
   }
 
@@ -1175,10 +1186,17 @@ const TurnHistory: React.FC<TurnHistoryProps> = ({
           ]
             .filter(Boolean)
             .join(' ')}
-          onClick={() => onReturnToCurrent()}
+          onClick={() => {
+            if (liveIsEndgame) onOpenEndgame?.()
+            onReturnToCurrent()
+          }}
           role="button"
           tabIndex={0}
-          onKeyDown={(e) => e.key === 'Enter' && onReturnToCurrent()}
+          onKeyDown={(e) => {
+            if (e.key !== 'Enter') return
+            if (liveIsEndgame) onOpenEndgame?.()
+            onReturnToCurrent()
+          }}
         >
           {redo?.editing ? <TurnHistoryCancelEditButton onCancel={redo.onCancelEdit} /> : null}
           {renderPlayerTurnRowContent({
@@ -1223,6 +1241,16 @@ const TurnHistory: React.FC<TurnHistoryProps> = ({
         </div>
           )
         })()}
+
+        {showEndgameToggle && onOpenEndgame ? (
+          <button
+            type="button"
+            className="turn-history-endgame-toggle"
+            onClick={onOpenEndgame}
+          >
+            Show endgame results
+          </button>
+        ) : null}
       </div>
 
       {renderHeader()}

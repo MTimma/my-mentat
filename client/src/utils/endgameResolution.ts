@@ -73,6 +73,12 @@ export function endgameRevealIncomplete(state: GameState): boolean {
   return !state.players.every(p => done.has(p.id))
 }
 
+/** True while any player still holds an unrevealed intrigue card. */
+export function endgameHasUnrevealedIntrigue(state: GameState): boolean {
+  if (state.phase !== GamePhase.END_GAME || state.endgameWinners) return false
+  return state.players.some(p => p.intrigueCount > 0)
+}
+
 export function getNextEndgameRevealPlayerId(
   state: GameState,
   afterPlayerId: number
@@ -93,6 +99,8 @@ export function getNextEndgameRevealPlayerId(
 /**
  * Apply a player's manual endgame intrigue reveal selection.
  * Non-endgame cards are discarded; endgame-effect cards are queued for application.
+ * Selection is optional and may be partial (0..intrigueCount); repeated calls append
+ * to the player's already-revealed cards.
  */
 export function revealEndgameIntrigueSelection(
   state: GameState,
@@ -103,7 +111,7 @@ export function revealEndgameIntrigueSelection(
   applyQueue: EndgameApplyItem[]
 } {
   const player = state.players.find(p => p.id === playerId)
-  if (!player || selectedCards.length !== player.intrigueCount) {
+  if (!player || selectedCards.length > player.intrigueCount) {
     return { state, applyQueue: [] }
   }
 
@@ -121,8 +129,10 @@ export function revealEndgameIntrigueSelection(
   }
 
   const players = state.players.map(p =>
-    p.id === playerId ? { ...p, intrigueCount: 0 } : p
+    p.id === playerId ? { ...p, intrigueCount: p.intrigueCount - selectedCards.length } : p
   )
+
+  const alreadyRevealed = state.endgameRevealedIntrigue?.[playerId] ?? []
 
   return {
     state: {
@@ -132,7 +142,7 @@ export function revealEndgameIntrigueSelection(
       intrigueDiscard,
       endgameRevealedIntrigue: {
         ...(state.endgameRevealedIntrigue ?? {}),
-        [playerId]: selectedCards,
+        [playerId]: [...alreadyRevealed, ...selectedCards],
       },
     },
     applyQueue,

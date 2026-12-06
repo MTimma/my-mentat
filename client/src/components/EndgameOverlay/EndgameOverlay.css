@@ -7,8 +7,15 @@
   justify-content: center;
   padding: 16px;
   padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
-  background: rgba(0, 0, 0, 0.55);
   pointer-events: none;
+}
+
+.endgame-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  border-radius: inherit;
+  pointer-events: auto;
 }
 
 .endgame-overlay--board-scoped {
@@ -21,6 +28,7 @@
 
 .endgame-modal {
   position: relative;
+  z-index: 1;
   pointer-events: auto;
   width: min(920px, 100%);
   max-height: min(88dvh, 100%);
@@ -32,6 +40,20 @@
   border-radius: 12px;
   box-shadow: var(--chrome-shadow-panel);
   color: var(--chrome-text);
+}
+
+/* Suppress the global gold click outline inside the endgame modal. */
+.endgame-modal button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.endgame-modal button:focus {
+  outline: none;
+}
+
+.endgame-modal button:focus-visible {
+  outline: 2px solid var(--chrome-border-accent-strong);
+  outline-offset: 2px;
 }
 
 .endgame-modal-header {
@@ -56,6 +78,37 @@
 .endgame-tabs {
   display: flex;
   gap: 6px;
+}
+
+.endgame-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.endgame-hide-button {
+  border: 1px solid var(--chrome-border-strong);
+  background: var(--chrome-inset-soft);
+  color: var(--chrome-text-muted);
+  border-radius: 6px;
+  padding: 6px 12px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.endgame-hide-button:hover {
+  background: var(--chrome-accent-muted);
+  color: var(--chrome-text-strong);
+  border-color: var(--chrome-border-strong);
+}
+
+.endgame-tab:hover {
+  border-color: var(--chrome-border-strong);
+}
+
+.endgame-tab--active:hover {
+  border-color: var(--chrome-border-accent-strong);
 }
 
 .endgame-tab {
@@ -151,18 +204,6 @@
   border-color: var(--chrome-accent-ring);
 }
 
-.endgame-winners-banner {
-  margin: 0 0 14px;
-  padding: 10px 12px;
-  border-radius: 8px;
-  background: var(--chrome-success-bg);
-  border: 1px solid var(--chrome-success-border);
-  font-size: 1.05rem;
-  font-weight: 800;
-  color: var(--chrome-success);
-  text-align: center;
-}
-
 .endgame-hint {
   margin: 0 0 14px;
   font-size: 0.85rem;
@@ -179,14 +220,37 @@
 }
 
 .endgame-standing {
-  display: grid;
-  grid-template-columns: auto auto 1fr auto auto;
+  display: flex;
   align-items: center;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: 12px;
   padding: 10px 12px;
   border-radius: 8px;
   background: var(--chrome-inset-soft);
   border: 1px solid var(--chrome-border);
+}
+
+.endgame-standing-info {
+  flex: 1 1 220px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.endgame-standing-leader {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.endgame-standing-stats {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-left: calc(1.5rem + 10px);
 }
 
 .endgame-standing--winner {
@@ -201,16 +265,101 @@
   color: var(--chrome-text-muted);
 }
 
-.endgame-standing--place-1 .endgame-standing-rank {
-  color: var(--chrome-highlight-name);
+.endgame-standing-intrigue {
+  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
 }
 
-.endgame-standing--place-2 .endgame-standing-rank {
+.endgame-intrigue-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 56px;
+}
+
+.endgame-intrigue-slot--empty {
+  height: 78px;
+  border: 1px dashed var(--chrome-border-strong);
+  border-radius: 6px;
+  background: var(--chrome-inset);
+  color: var(--chrome-text-muted);
+  font-size: 1.4rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.endgame-intrigue-slot--empty:hover:enabled {
+  border-color: var(--chrome-border-accent-strong);
+  background: var(--chrome-accent-muted);
   color: var(--chrome-text-strong);
 }
 
-.endgame-standing--place-3 .endgame-standing-rank {
-  color: var(--chrome-accent-bright);
+.endgame-intrigue-slot--empty:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.endgame-intrigue-card {
+  width: 56px;
+  height: auto;
+  border-radius: 4px;
+  border: 1px solid var(--chrome-border-strong);
+  display: block;
+}
+
+.endgame-intrigue-gains {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--chrome-text-strong);
+  text-align: center;
+  line-height: 1.15;
+}
+
+.endgame-intrigue-gain {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  white-space: nowrap;
+}
+
+.endgame-intrigue-gain-icon {
+  width: 12px;
+  height: 12px;
+  object-fit: contain;
+}
+
+.endgame-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.endgame-finalize-button {
+  border: 1px solid var(--chrome-border-accent-strong);
+  background: var(--chrome-accent-hover);
+  color: var(--chrome-text-strong);
+  border-radius: 6px;
+  padding: 9px 18px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.endgame-finalize-button:hover:enabled {
+  background: var(--chrome-accent-muted);
+  border-color: var(--chrome-accent-ring);
+}
+
+.endgame-finalize-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 .endgame-standing-name {
@@ -249,47 +398,6 @@
   width: 16px;
   height: 16px;
   object-fit: contain;
-}
-
-.endgame-section-title {
-  margin: 0 0 10px;
-  font-size: 0.9rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--chrome-text-muted);
-}
-
-.endgame-revealed-section {
-  border-top: 1px solid var(--chrome-border);
-  padding-top: 14px;
-}
-
-.endgame-revealed-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 10px;
-}
-
-.endgame-revealed-name {
-  min-width: 7rem;
-  font-size: 0.88rem;
-  font-weight: 600;
-  color: var(--chrome-text-strong);
-}
-
-.endgame-revealed-cards {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.endgame-revealed-card {
-  width: 52px;
-  height: auto;
-  border-radius: 4px;
-  border: 1px solid var(--chrome-border-strong);
 }
 
 .endgame-analytics-metric-tabs,
@@ -524,27 +632,12 @@
     align-items: stretch;
   }
 
+  .endgame-header-actions {
+    justify-content: space-between;
+  }
+
   .endgame-leader-portrait {
     width: 40px;
     height: 40px;
-  }
-
-  .endgame-standing {
-    grid-template-columns: auto auto 1fr;
-    grid-template-rows: auto auto;
-  }
-
-  .endgame-standing-vp {
-    grid-column: 3;
-    justify-self: end;
-  }
-
-  .endgame-standing-resources {
-    grid-column: 1 / -1;
-    margin-left: 3.5rem;
-  }
-
-  .endgame-revealed-row {
-    flex-wrap: wrap;
   }
 }

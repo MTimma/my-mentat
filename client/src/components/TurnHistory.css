@@ -135,6 +135,32 @@
   border-color: var(--chrome-border-accent-strong);
 }
 
+/* Reopen the endgame results modal — matches the leader-setup (black) chrome. */
+.turn-history-endgame-toggle {
+  display: block;
+  width: calc(100% - 24px);
+  margin: 10px 12px 4px;
+  padding: 11px 16px;
+  background: var(--setup-modal-bg);
+  color: var(--setup-modal-text);
+  border: 1px solid var(--setup-modal-line);
+  border-radius: var(--setup-modal-control-radius);
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.turn-history-endgame-toggle:hover,
+.turn-history-endgame-toggle:focus-visible {
+  background: var(--setup-modal-hover);
+  border-color: var(--setup-modal-line);
+  outline: none;
+}
+
 .turn-history-row {
   position: relative;
   display: flex;

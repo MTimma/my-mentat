@@ -17,6 +17,7 @@ import {
   buildHistoryFromEvents,
   historyIndexToEventIndex,
   upsertCombatHistoryEntry,
+  upsertEndgameHistoryRow,
 } from '../buildHistory'
 import type { EventEntry, SetupBlock } from '../types'
 
@@ -116,6 +117,34 @@ describe('upsertCombatHistoryEntry', () => {
     const rewards = history.filter(h => h.historyEntryKind === 'conflict-rewards')
     expect(rewards).toHaveLength(2)
     expect(rewards.map(c => c.currentRound)).toEqual([1, 2])
+  })
+})
+
+describe('upsertEndgameHistoryRow', () => {
+  it('replaces an existing endgame row instead of appending a duplicate', () => {
+    const base = buildInitialState(makeSetup())
+    const emptyEndgame = { ...base, historyEntryKind: 'endgame' as const, endgameWinners: null }
+    const resolved = { ...base, endgameWinners: [0], endgameRevealedIntrigue: {}, gains: [] }
+
+    let history = upsertEndgameHistoryRow([emptyEndgame], resolved)
+    expect(history.filter(h => h.historyEntryKind === 'endgame')).toHaveLength(1)
+
+    history = upsertEndgameHistoryRow(history, resolved)
+    expect(history.filter(h => h.historyEntryKind === 'endgame')).toHaveLength(1)
+  })
+
+  it('appends a single endgame row when none exists', () => {
+    const base = buildInitialState(makeSetup())
+    const resolved = { ...base, endgameWinners: [0] }
+    const history = upsertEndgameHistoryRow([base], resolved)
+    expect(history.filter(h => h.historyEntryKind === 'endgame')).toHaveLength(1)
+  })
+
+  it('leaves history unchanged when the endgame is not resolved', () => {
+    const base = buildInitialState(makeSetup())
+    const unresolved = { ...base, endgameWinners: null }
+    const history = upsertEndgameHistoryRow([base], unresolved)
+    expect(history).toEqual([base])
   })
 })
 

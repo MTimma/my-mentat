@@ -117,27 +117,32 @@ function withFinishedConflictRewards(
 ): GameState[] {
   const snapshot = extractCombatSnapshotFromReducer(before, after)
   if (!snapshot) return history
-  return appendCombatSnapshotToHistory(history, snapshot, after)
+  return appendCombatSnapshotToHistory(history, snapshot)
 }
 
 function appendCombatSnapshotToHistory(
   history: GameState[],
-  snapshot: GameState,
-  stateAfterAction: GameState
+  snapshot: GameState
 ): GameState[] {
-  let next = upsertCombatHistoryEntry(history, snapshot)
-  if (stateAfterAction.phase === GamePhase.END_GAME) {
-    next = [
-      ...next,
-      snapshotEndgameForHistory(
-        stateAfterAction,
-        stateAfterAction.gains ?? [],
-        stateAfterAction.endgameRevealedIntrigue ?? {},
-        stateAfterAction.endgameWinners ?? []
-      ),
-    ]
+  // The endgame row is added once the endgame resolves (see upsertEndgameHistoryRow),
+  // so combat transitions do not append an empty placeholder that would duplicate it.
+  return upsertCombatHistoryEntry(history, snapshot)
+}
+
+/** Append or replace the single endgame history row once the endgame is resolved. */
+export function upsertEndgameHistoryRow(history: GameState[], state: GameState): GameState[] {
+  if (!state.endgameWinners) return history
+  const snapshot = snapshotEndgameForHistory(
+    state,
+    state.gains ?? [],
+    state.endgameRevealedIntrigue ?? {},
+    state.endgameWinners
+  )
+  const last = history[history.length - 1]
+  if (last && last.historyEntryKind === 'endgame') {
+    return [...history.slice(0, -1), snapshot]
   }
-  return next
+  return [...history, snapshot]
 }
 
 /** Replay events and produce the history rows the UI/time-travel expect. */
@@ -195,17 +200,16 @@ export function buildHistoryFromEvents(setup: SetupBlock, events: EventEntry[]):
         break
       }
       case 'RESOLVE_ENDGAME': {
-        if (state.endgameWinners) {
-          history = [
-            ...history,
-            snapshotEndgameForHistory(
-              state,
-              state.gains ?? [],
-              state.endgameRevealedIntrigue ?? {},
-              state.endgameWinners
-            ),
-          ]
-        }
+        history = upsertEndgameHistoryRow(history, state)
+        break
+      }
+      case 'FINALIZE_ENDGAME': {
+        history = upsertEndgameHistoryRow(history, state)
+        break
+      }
+      case 'REVEAL_ENDGAME_INTRIGUE_CARD': {
+        // Auto-finalize can resolve the endgame without a separate FINALIZE_ENDGAME event.
+        history = upsertEndgameHistoryRow(history, state)
         break
       }
       case 'SANDBOX_COMMIT_SETUP': {
@@ -282,6 +286,12 @@ export function historyIndexToEventIndex(
       case 'RESOLVE_COMBAT':
       case 'RESOLVE_CONFLICT_REWARD_CHOICE': {
         history = withFinishedConflictRewards(history, preAction, state)
+        break
+      }
+      case 'RESOLVE_ENDGAME':
+      case 'FINALIZE_ENDGAME':
+      case 'REVEAL_ENDGAME_INTRIGUE_CARD': {
+        history = upsertEndgameHistoryRow(history, state)
         break
       }
       default:

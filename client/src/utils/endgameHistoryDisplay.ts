@@ -25,22 +25,37 @@ export function mergeEndgameHistoryRow(
 ): GameState {
   if (!isEndgameHistoryEntry(turn) || !isLastHistoryRow) return turn
 
+  const hasRowReveals = Boolean(turn.endgameRevealedIntrigue && hasEndgameReveals(turn))
   const winners = turn.endgameWinners?.length
     ? turn.endgameWinners
     : currentGameState.endgameWinners ?? undefined
-  const revealed =
-    turn.endgameRevealedIntrigue && hasEndgameReveals(turn)
-      ? turn.endgameRevealedIntrigue
-      : currentGameState.endgameRevealedIntrigue ?? turn.endgameRevealedIntrigue
+  const revealed = hasRowReveals
+    ? turn.endgameRevealedIntrigue
+    : currentGameState.endgameRevealedIntrigue ?? turn.endgameRevealedIntrigue
 
   if (winners === turn.endgameWinners && revealed === turn.endgameRevealedIntrigue) {
     return turn
   }
 
+  if (hasRowReveals) {
+    return {
+      ...turn,
+      endgameWinners: winners ?? turn.endgameWinners,
+      endgameRevealedIntrigue: revealed,
+    }
+  }
+
+  // The placeholder endgame row predates the reveal/resolution. Pull the live endgame
+  // fields so intrigueCount, VP, tiebreaker spice, and gains stay in sync with the
+  // revealed cards (otherwise the slot count double-counts the original intrigue).
   return {
     ...turn,
     endgameWinners: winners ?? turn.endgameWinners,
     endgameRevealedIntrigue: revealed,
+    players: currentGameState.players,
+    factionInfluence: currentGameState.factionInfluence,
+    endgameTiebreakerSpice: currentGameState.endgameTiebreakerSpice,
+    gains: currentGameState.gains,
   }
 }
 

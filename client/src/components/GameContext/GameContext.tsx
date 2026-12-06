@@ -129,6 +129,7 @@ import {
 } from '../../utils/kwisatzHaderach'
 import {
   endgameHasPendingWork,
+  endgameHasUnrevealedIntrigue,
   findRevealedEndgameCard,
   getNextEndgameRevealPlayerId,
   revealEndgameIntrigueSelection,
@@ -420,7 +421,9 @@ export type GameAction =
     | { type: 'UNDO_TO_SETUP' }
     | { type: 'RESOLVE_REDO_CONFLICT'; choice: 'restore' | 'truncate' | 'backToEdit' }
     | { type: 'RESOLVE_ENDGAME' }
+    | { type: 'FINALIZE_ENDGAME' }
     | { type: 'REVEAL_ENDGAME_INTRIGUE'; playerId: number; cardIds: number[] }
+    | { type: 'REVEAL_ENDGAME_INTRIGUE_CARD'; playerId: number; cardId: number }
     | { type: 'SANDBOX_SET_IMPERIUM_ROW'; cardIds: number[] }
     | { type: 'SANDBOX_SET_TLEILAXU_ROW'; cardIds: number[] }
     | { type: 'SANDBOX_SET_CONFLICT'; conflictId: number }
@@ -821,21 +824,25 @@ function completeEndgamePhase(state: GameState): GameState {
     endgameDonePlayers: new Set(state.players.map(p => p.id)),
     canEndTurn: false,
     currTurn: null,
-    gains: [],
     history: [...state.history, endgameSnapshot],
   }
+}
+
+/** Apply endgame tech scoring once, then resolve winners and snapshot the endgame row. */
+function finalizeEndgame(state: GameState): GameState {
+  return completeEndgamePhase(applyEndgameTechScoring(state))
 }
 
 function continueEndgameIfReady(state: GameState): GameState {
   if (state.phase !== GamePhase.END_GAME || state.endgameWinners) return state
   if (endgameHasPendingWork(state)) return state
-  return completeEndgamePhase(state)
+  return finalizeEndgame(state)
 }
 
 function advanceEndgameQueue(state: GameState): GameState {
   const queue = state.endgameApplyQueue ?? []
   if (queue.length === 0) {
-    return completeEndgamePhase(state)
+    return finalizeEndgame(state)
   }
 
   const [next, ...rest] = queue
@@ -859,6 +866,44 @@ function advanceEndgameQueue(state: GameState): GameState {
 
 function finishEndgameRevealPhase(state: GameState): GameState {
   return advanceEndgameQueue(state)
+}
+
+/** Apply every queued endgame effect immediately, without completing the phase. */
+function applyEndgameQueueNow(state: GameState): GameState {
+  let current = state
+  let guard = 0
+  while ((current.endgameApplyQueue?.length ?? 0) > 0 && guard++ < 50) {
+    const [next, ...rest] = current.endgameApplyQueue!
+    const card = findRevealedEndgameCard(current, next.playerId, next.cardId)
+    const afterPop = { ...current, endgameApplyQueue: rest, activePlayerId: next.playerId }
+    if (!card) {
+      current = afterPop
+      continue
+    }
+    const applied = applyIntrigueCardPlay(afterPop, next.playerId, card, { fromEndgameReveal: true })
+    if (!applied) {
+      current = afterPop
+      continue
+    }
+    current = applied
+    if ((current.currTurn?.pendingChoices?.length ?? 0) > 0) {
+      return { ...current, canEndTurn: false }
+    }
+  }
+  // Reveal effects do not own a live turn; keep the state clean unless a choice is pending.
+  if ((current.currTurn?.pendingChoices?.length ?? 0) === 0) {
+    current = { ...current, currTurn: null }
+  }
+  return current
+}
+
+/** True when an endgame effect still needs player input before the game can be finalized. */
+function endgameHasBlockingInput(state: GameState): boolean {
+  return (
+    (state.endgameApplyQueue?.length ?? 0) > 0 ||
+    (state.currTurn?.pendingChoices?.length ?? 0) > 0 ||
+    state.pendingRewards.some(r => !r.disabled)
+  )
 }
 
 function skipEndgameRevealPlayersWithNoIntrigue(state: GameState): GameState {
@@ -923,6 +968,8 @@ function finalizeEndgameAfterCombat(state: GameState): GameState {
 function afterEndgamePlayerAction(state: GameState): GameState {
   if (state.phase !== GamePhase.END_GAME || state.endgameWinners) return state
   if (endgameHasPendingWork(state)) return state
+  // Optional per-card reveal: wait for the player to finish or finalize explicitly.
+  if (endgameHasUnrevealedIntrigue(state)) return state
   return advanceEndgameQueue(state)
 }
 
@@ -3613,7 +3660,9 @@ const SANDBOX_BLOCKED_PLAY_ACTIONS: ReadonlySet<GameAction['type']> = new Set([
   'OPPONENT_DISCARD_CARDS',
   'OPPONENT_NO_CARD_ACK',
   'REVEAL_ENDGAME_INTRIGUE',
+  'REVEAL_ENDGAME_INTRIGUE_CARD',
   'RESOLVE_ENDGAME',
+  'FINALIZE_ENDGAME',
 ])
 
 function gameReducerInternal(state: GameState, action: GameAction): GameState {
@@ -5524,6 +5573,34 @@ function gameReducerInternal(state: GameState, action: GameAction): GameState {
       if (state.phase !== GamePhase.END_GAME) return state
       const withTech = applyEndgameTechScoring(state)
       return { ...withTech, endgameWinners: resolveEndgameWinners(withTech) }
+    }
+    case 'FINALIZE_ENDGAME': {
+      if (state.phase !== GamePhase.END_GAME || state.endgameWinners) return state
+      if (endgameHasBlockingInput(state)) return state
+      return finalizeEndgame(state)
+    }
+    case 'REVEAL_ENDGAME_INTRIGUE_CARD': {
+      const { playerId, cardId } = action
+      if (state.phase !== GamePhase.END_GAME || state.endgameWinners) return state
+      if (endgameHasBlockingInput(state)) return state
+
+      const player = state.players.find(p => p.id === playerId)
+      if (!player || player.intrigueCount < 1) return state
+      const card = state.intrigueDeck.find(c => c.id === cardId)
+      if (!card) return state
+      if ((state.endgameRevealedIntrigue?.[playerId] ?? []).some(c => c.id === cardId)) return state
+
+      const { state: afterReveal, applyQueue } = revealEndgameIntrigueSelection(state, playerId, [card])
+      const withEffect = applyEndgameQueueNow({
+        ...afterReveal,
+        endgameApplyQueue: [...(afterReveal.endgameApplyQueue ?? []), ...applyQueue],
+      })
+
+      // Once every slot is filled and nothing is pending, resolve automatically.
+      if (!endgameHasUnrevealedIntrigue(withEffect) && !endgameHasBlockingInput(withEffect)) {
+        return finalizeEndgame(withEffect)
+      }
+      return withEffect
     }
     case 'REVEAL_ENDGAME_INTRIGUE': {
       const { playerId, cardIds } = action

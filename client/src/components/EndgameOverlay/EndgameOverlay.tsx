@@ -1,10 +1,9 @@
 import React, { useLayoutEffect, useMemo, useState, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
-import type { Card, GameState, IntrigueCard, Player } from '../../types/GameTypes'
+import { GainSource, RewardType, type Card, type GameState, type Player } from '../../types/GameTypes'
 import CardSearch from '../CardSearch/CardSearch'
 import { getLeaderIconPath, getLeaderImage } from '../../data/leaders'
 import { getTotalVictoryPoints } from '../../utils/influenceVictoryPoints'
-import { endgameRevealIncomplete } from '../../utils/endgameResolution'
 import {
   buildEndgameAnalytics,
   buildEndgameGameStatistics,
@@ -25,7 +24,12 @@ export interface EndgameOverlayProps {
   isVisible: boolean
   readOnly?: boolean
   containerRef?: RefObject<HTMLElement | null>
-  onRevealIntrigue: (playerId: number, cardIds: number[]) => void
+  /** Reveal a single intrigue card for a player (optional, any order). */
+  onRevealIntrigueCard: (playerId: number, cardId: number) => void
+  /** Resolve the endgame once the player is done revealing. */
+  onFinalizeEndgame: () => void
+  /** Hide the results modal; the history bar reopens it. */
+  onHide?: () => void
 }
 
 type EndgameTab = 'results' | 'analytics'
@@ -281,30 +285,30 @@ const EndgameOverlay: React.FC<EndgameOverlayProps> = ({
   isVisible,
   readOnly = false,
   containerRef,
-  onRevealIntrigue,
+  onRevealIntrigueCard,
+  onFinalizeEndgame,
+  onHide,
 }) => {
   const [portalTarget, setPortalTarget] = useState<HTMLElement | null>(null)
   const [activeTab, setActiveTab] = useState<EndgameTab>('results')
   const [analyticsSection, setAnalyticsSection] = useState<EndgameAnalyticsSection>('resources')
-  const [isRevealPickerOpen, setIsRevealPickerOpen] = useState(false)
+  const [pickerPlayerId, setPickerPlayerId] = useState<number | null>(null)
   const [analyticsMetric, setAnalyticsMetric] = useState<EndgameResourceMetric>('vp')
 
   useLayoutEffect(() => {
     if (!isVisible) {
       setPortalTarget(null)
-      setIsRevealPickerOpen(false)
+      setPickerPlayerId(null)
       return
     }
     setPortalTarget(containerRef?.current ?? null)
   }, [containerRef, isVisible])
 
   useLayoutEffect(() => {
-    if (readOnly) setIsRevealPickerOpen(false)
+    if (readOnly) setPickerPlayerId(null)
   }, [readOnly])
 
   const analyticsState = analyticsSourceState ?? gameState
-  const revealIncomplete = !readOnly && endgameRevealIncomplete(gameState)
-  const activePlayer = gameState.players.find(p => p.id === gameState.activePlayerId)
   const standings = useMemo(() => buildStandings(gameState), [gameState])
   const analytics = useMemo(
     () => buildEndgameAnalytics(analyticsState.history, analyticsState),
@@ -316,15 +320,19 @@ const EndgameOverlay: React.FC<EndgameOverlayProps> = ({
   )
   const boardVisitRows = useMemo(() => collectBoardVisitRows(gameStats), [gameStats])
   const revealedByPlayer = gameState.endgameRevealedIntrigue ?? {}
-  const winners = gameState.endgameWinners ?? []
+  const hasBlockingInput =
+    (gameState.currTurn?.pendingChoices?.length ?? 0) > 0 ||
+    (gameState.endgameApplyQueue?.length ?? 0) > 0 ||
+    gameState.pendingRewards.some(r => !r.disabled)
+  const canReveal = !readOnly && !gameState.endgameWinners && !hasBlockingInput
+  const hasUnrevealedSlots = gameState.players.some(p => p.intrigueCount > 0)
 
-  const handleRevealConfirm = (selected: IntrigueCard[]) => {
-    if (!activePlayer) return
-    setIsRevealPickerOpen(false)
-    onRevealIntrigue(
-      activePlayer.id,
-      selected.map(c => c.id)
-    )
+  const handlePickCard = (cards: Card[]) => {
+    const card = cards[0]
+    if (pickerPlayerId != null && card) {
+      onRevealIntrigueCard(pickerPlayerId, card.id)
+    }
+    setPickerPlayerId(null)
   }
 
   if (!isVisible) return null
@@ -341,153 +349,190 @@ const EndgameOverlay: React.FC<EndgameOverlayProps> = ({
       aria-modal="true"
       aria-label="Endgame"
     >
-      <div className="endgame-modal">
+      <div
+        className="endgame-backdrop"
+        aria-hidden="true"
+        onClick={() => onHide?.()}
+      />
+      <div className="endgame-modal" onClick={event => event.stopPropagation()}>
         <div className="endgame-modal-header">
           <h2 className="endgame-modal-title">Endgame</h2>
-          <div className="endgame-tabs" role="tablist" aria-label="Endgame views">
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 'results'}
-              className={[
-                'endgame-tab',
-                activeTab === 'results' ? 'endgame-tab--active' : '',
-              ]
-                .filter(Boolean)
-                .join(' ')}
-              onClick={() => setActiveTab('results')}
-            >
-              Results
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 'analytics'}
-              className={[
-                'endgame-tab',
-                activeTab === 'analytics' ? 'endgame-tab--active' : '',
-              ]
-                .filter(Boolean)
-                .join(' ')}
-              onClick={() => setActiveTab('analytics')}
-            >
-              Analytics
-            </button>
+          <div className="endgame-header-actions">
+            <div className="endgame-tabs" role="tablist" aria-label="Endgame views">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === 'results'}
+                className={[
+                  'endgame-tab',
+                  activeTab === 'results' ? 'endgame-tab--active' : '',
+                ]
+                  .filter(Boolean)
+                  .join(' ')}
+                onClick={() => setActiveTab('results')}
+              >
+                Results
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === 'analytics'}
+                className={[
+                  'endgame-tab',
+                  activeTab === 'analytics' ? 'endgame-tab--active' : '',
+                ]
+                  .filter(Boolean)
+                  .join(' ')}
+                onClick={() => setActiveTab('analytics')}
+              >
+                Analytics
+              </button>
+            </div>
+            {onHide ? (
+              <button
+                type="button"
+                className="endgame-hide-button"
+                onClick={onHide}
+                aria-label="Hide endgame results"
+              >
+                Hide
+              </button>
+            ) : null}
           </div>
         </div>
 
         {activeTab === 'results' ? (
           <div className="endgame-results" role="tabpanel">
-            {revealIncomplete && activePlayer ? (
-              <div className="endgame-reveal-prompt">
-                <div className="endgame-active-player">
-                  <EndgameLeaderAvatar player={activePlayer} variant="portrait" />
-                  <span>
-                    {activePlayer.leader.name}
-                    {activePlayer.intrigueCount > 0 ? (
-                      <span className="endgame-active-label">
-                        {' '}
-                        — select {activePlayer.intrigueCount} intrigue card
-                        {activePlayer.intrigueCount === 1 ? '' : 's'} to reveal
-                      </span>
-                    ) : (
-                      <span className="endgame-active-label"> — no intrigue to reveal</span>
-                    )}
-                  </span>
-                </div>
-                {activePlayer.intrigueCount > 0 ? (
-                  <button
-                    type="button"
-                    className="endgame-reveal-button"
-                    onClick={() => setIsRevealPickerOpen(true)}
-                  >
-                    Choose intrigue cards
-                  </button>
-                ) : null}
-              </div>
+            {canReveal && hasUnrevealedSlots ? (
+              <p className="endgame-hint">
+                Click an empty slot to reveal an intrigue card. Revealing is optional — resolve when
+                done. Tiebreakers use spice, solari, water, then garrison troops.
+              </p>
             ) : null}
 
-            {winners.length > 0 ? (
-              <div className="endgame-winners-banner">
-                Winner{winners.length > 1 ? 's' : ''}:{' '}
-                {winners
-                  .map(id => gameState.players.find(p => p.id === id)?.leader.name || `P${id}`)
-                  .join(', ')}
-              </div>
-            ) : revealIncomplete ? (
-              <p className="endgame-hint">
-                Reveal remaining intrigue cards in first-player order. Tiebreakers use spice, solari,
-                water, then garrison troops.
-              </p>
-            ) : (
-              <p className="endgame-hint">Resolving endgame effects…</p>
-            )}
-
             <div className="endgame-standings" aria-label="Final standings">
-              {standings.map(({ player, rank, vp, spice, solari, water, troops, isWinner }) => (
-                <div
-                  key={player.id}
-                  className={[
-                    'endgame-standing',
-                    `endgame-standing--place-${Math.min(rank, 4)}`,
-                    isWinner ? 'endgame-standing--winner' : '',
-                  ]
-                    .filter(Boolean)
-                    .join(' ')}
-                >
-                  <span className="endgame-standing-rank">{rank}.</span>
-                  <EndgameLeaderAvatar player={player} variant="portrait" />
-                  <span className="endgame-standing-name">{player.leader.name}</span>
-                  <span className="endgame-standing-vp" title="Victory points">
-                    <img src="/icon/vp.png" alt="" className="endgame-resource-icon" aria-hidden="true" />
-                    {vp}
-                  </span>
-                  <div className="endgame-standing-resources" aria-label="Tiebreaker resources">
-                    <span title="Spice (incl. tiebreaker bonus)">
-                      <img src="/icon/spice.png" alt="" className="endgame-resource-icon" aria-hidden="true" />
-                      {spice}
-                    </span>
-                    <span title="Solari">
-                      <img src="/icon/solari.png" alt="" className="endgame-resource-icon" aria-hidden="true" />
-                      {solari}
-                    </span>
-                    <span title="Water">
-                      <img src="/icon/water.png" alt="" className="endgame-resource-icon" aria-hidden="true" />
-                      {water}
-                    </span>
-                    <span title="Garrison troops">
-                      <img src="/icon/troop.png" alt="" className="endgame-resource-icon" aria-hidden="true" />
-                      {troops}
-                    </span>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            {Object.keys(revealedByPlayer).length > 0 ? (
-              <div className="endgame-revealed-section" aria-label="Revealed intrigue cards">
-                <h3 className="endgame-section-title">Revealed intrigue</h3>
-                {gameState.players.map(player => {
-                  const cards = revealedByPlayer[player.id] ?? []
-                  if (cards.length === 0) return null
-                  return (
-                    <div key={player.id} className="endgame-revealed-row">
-                      <EndgameLeaderAvatar player={player} variant="portrait" />
-                      <span className="endgame-revealed-name">{player.leader.name}</span>
-                      <div className="endgame-revealed-cards">
-                        {cards.map(card => (
-                          <img
-                            key={card.id}
-                            src={card.image}
-                            alt={card.name}
-                            className="endgame-revealed-card"
-                            title={card.name}
-                          />
-                        ))}
+              {standings.map(({ player, rank, vp, spice, solari, water, troops, isWinner }) => {
+                const revealed = revealedByPlayer[player.id] ?? []
+                const totalSlots = player.intrigueCount + revealed.length
+                return (
+                  <div
+                    key={player.id}
+                    className={[
+                      'endgame-standing',
+                      isWinner ? 'endgame-standing--winner' : '',
+                    ]
+                      .filter(Boolean)
+                      .join(' ')}
+                  >
+                    <div className="endgame-standing-info">
+                      <div className="endgame-standing-leader">
+                        <span className="endgame-standing-rank">{rank}.</span>
+                        <EndgameLeaderAvatar player={player} variant="portrait" />
+                        <span className="endgame-standing-name">{player.leader.name}</span>
+                      </div>
+                      <div className="endgame-standing-stats">
+                        <span className="endgame-standing-vp" title="Victory points">
+                          <img src="/icon/vp.png" alt="" className="endgame-resource-icon" aria-hidden="true" />
+                          {vp}
+                        </span>
+                        <div className="endgame-standing-resources" aria-label="Tiebreaker resources">
+                          <span title="Spice (incl. tiebreaker bonus)">
+                            <img src="/icon/spice.png" alt="" className="endgame-resource-icon" aria-hidden="true" />
+                            {spice}
+                          </span>
+                          <span title="Solari">
+                            <img src="/icon/solari.png" alt="" className="endgame-resource-icon" aria-hidden="true" />
+                            {solari}
+                          </span>
+                          <span title="Water">
+                            <img src="/icon/water.png" alt="" className="endgame-resource-icon" aria-hidden="true" />
+                            {water}
+                          </span>
+                          <span title="Garrison troops">
+                            <img src="/icon/troop.png" alt="" className="endgame-resource-icon" aria-hidden="true" />
+                            {troops}
+                          </span>
+                        </div>
                       </div>
                     </div>
-                  )
-                })}
+
+                    {totalSlots > 0 ? (
+                      <div
+                        className="endgame-standing-intrigue"
+                        aria-label={`${player.leader.name} intrigue`}
+                      >
+                        {Array.from({ length: totalSlots }).map((_, index) => {
+                          const card = revealed[index]
+                          if (card) {
+                            const gains = (gameState.gains ?? []).filter(
+                              gain => gain.source === GainSource.INTRIGUE && gain.sourceId === card.id
+                            )
+                            return (
+                              <div
+                                key={`slot-${index}`}
+                                className="endgame-intrigue-slot endgame-intrigue-slot--filled"
+                              >
+                                <img
+                                  src={card.image}
+                                  alt={card.name}
+                                  title={card.name}
+                                  className="endgame-intrigue-card"
+                                  draggable={false}
+                                />
+                                {gains.length > 0 ? (
+                                  <div className="endgame-intrigue-gains">
+                                    {gains.map((gain, gainIndex) => (
+                                      <span key={gainIndex} className="endgame-intrigue-gain">
+                                        {gain.amount > 0 ? '+' : ''}
+                                        {gain.amount}
+                                        {gain.type === RewardType.VICTORY_POINTS ? (
+                                          <img
+                                            src="/icon/vp.png"
+                                            alt="VP"
+                                            className="endgame-intrigue-gain-icon"
+                                            draggable={false}
+                                          />
+                                        ) : (
+                                          <span>{gain.type}</span>
+                                        )}
+                                      </span>
+                                    ))}
+                                  </div>
+                                ) : null}
+                              </div>
+                            )
+                          }
+                          return (
+                            <button
+                              key={`slot-${index}`}
+                              type="button"
+                              className="endgame-intrigue-slot endgame-intrigue-slot--empty"
+                              onClick={() => canReveal && setPickerPlayerId(player.id)}
+                              disabled={!canReveal}
+                              aria-label={`Reveal an intrigue card for ${player.leader.name}`}
+                              title="Reveal an intrigue card"
+                            >
+                              <span aria-hidden="true">+</span>
+                            </button>
+                          )
+                        })}
+                      </div>
+                    ) : null}
+                  </div>
+                )
+              })}
+            </div>
+
+            {canReveal ? (
+              <div className="endgame-actions">
+                <button
+                  type="button"
+                  className="endgame-finalize-button"
+                  onClick={onFinalizeEndgame}
+                  disabled={hasBlockingInput}
+                >
+                  Resolve endgame
+                </button>
               </div>
             ) : null}
           </div>
@@ -639,18 +684,17 @@ const EndgameOverlay: React.FC<EndgameOverlayProps> = ({
           </div>
         )}
 
-        {isRevealPickerOpen && activePlayer && activePlayer.intrigueCount > 0 ? (
+        {pickerPlayerId != null ? (
           <div className="endgame-reveal-picker">
             <CardSearch
               embedded
               isOpen
               cards={gameState.intrigueDeck}
-              selectionCount={activePlayer.intrigueCount}
-              onSelect={handleRevealConfirm}
-              onCancel={() => setIsRevealPickerOpen(false)}
+              selectionCount={1}
+              onSelect={handlePickCard}
+              onCancel={() => setPickerPlayerId(null)}
               isRevealTurn={false}
-              text={`Reveal ${activePlayer.intrigueCount} intrigue card${activePlayer.intrigueCount === 1 ? '' : 's'}`}
-              showSelectionPreview
+              text="Reveal an intrigue card"
               cancelButtonText="Cancel"
             />
           </div>
