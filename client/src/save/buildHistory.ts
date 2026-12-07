@@ -212,6 +212,10 @@ export function buildHistoryFromEvents(setup: SetupBlock, events: EventEntry[]):
         history = upsertEndgameHistoryRow(history, state)
         break
       }
+      case 'CONFIRM_ENDGAME_REVEAL': {
+        history = upsertEndgameHistoryRow(history, state)
+        break
+      }
       case 'SANDBOX_COMMIT_SETUP': {
         history = [setupSnapshot(state)]
         break

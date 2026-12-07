@@ -3,6 +3,7 @@ import {
   Card,
   ChoiceType,
   GainSource,
+  GamePhase,
   GameState,
   Player,
   TurnType,
@@ -196,6 +197,8 @@ export function getActiveIntrigueCardsForTurnView(
   player: Player
 ): IntrigueCard[] {
   if (!gameState) return []
+  // Endgame: the play area shows the revealed intrigue cards instead.
+  if (gameState.phase === GamePhase.END_GAME) return []
   return gameState.activeIntrigueThisRound?.[player.id] ?? []
 }
 
@@ -208,6 +211,10 @@ export function getPlayedIntrigueCardsForTurnView(
   player: Player
 ): IntrigueCard[] {
   if (!gameState) return []
+  // Endgame: every player's revealed intrigue cards are shown at once.
+  if (gameState.phase === GamePhase.END_GAME) {
+    return gameState.endgameRevealedIntrigue?.[player.id] ?? []
+  }
   const currTurn = gameState.currTurn
   if (!currTurn || currTurn.playerId !== player.id) return []
 

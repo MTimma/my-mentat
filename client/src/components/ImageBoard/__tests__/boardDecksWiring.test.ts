@@ -41,4 +41,12 @@ describe('Board decks button wiring', () => {
     expect(piles).toContain("id: 'tech-deck'")
     expect(piles).toContain('helenaRemovedCard')
   })
+
+  it('renders an endgame results toggle under the board decks button', () => {
+    expect(imageBoard).toContain('showEndgameToggle')
+    expect(imageBoard).toContain('onOpenEndgame')
+    expect(imageBoard).toContain('image-board__endgame-toggle-btn')
+    expect(imageBoard).toContain('Endgame results')
+    expect(css).toContain('.image-board__endgame-toggle-btn')
+  })
 })

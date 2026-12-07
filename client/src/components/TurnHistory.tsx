@@ -58,6 +58,7 @@ import {
 } from '../utils/playChromeTheme'
 import SetupSnapshotPreview from './SetupSnapshotPreview/SetupSnapshotPreview'
 import TurnGainsDisplay from './TurnGainsDisplay/TurnGainsDisplay'
+import { EndgameStandings } from './EndgameOverlay/EndgameStandings'
 import { type LoadSaveFn } from '../api/gamesApi'
 import TurnHistoryNav from './TurnHistoryNav/TurnHistoryNav'
 import { TurnHistoryUndoButton } from './TurnHistoryUndoButton'
@@ -92,6 +93,8 @@ interface TurnHistoryProps {
   /** Show a full-width bar at the bottom to reopen the endgame results modal. */
   showEndgameToggle?: boolean
   onOpenEndgame?: () => void
+  /** Open the endgame analytics modal (covers the right side). */
+  onOpenEndgameAnalytics?: () => void
 }
 
 const PlayerOverviewIcon = () => (
@@ -123,6 +126,7 @@ const TurnHistory: React.FC<TurnHistoryProps> = ({
   hideLiveTurn = false,
   showEndgameToggle = false,
   onOpenEndgame,
+  onOpenEndgameAnalytics,
 }) => {
   const redo = useTurnHistoryEdit()
   const isDocked = layout === 'docked'
@@ -617,6 +621,23 @@ const TurnHistory: React.FC<TurnHistoryProps> = ({
       <>
         {isSetupEntry ? (
           <SetupSnapshotPreview imperiumRow={turn.imperiumRow} currentConflict={turn.currentConflict} />
+        ) : null}
+        {isEndgameEntry ? (
+          <div className="turn-history-endgame-standings">
+            <EndgameStandings gameState={turn} />
+            {onOpenEndgameAnalytics ? (
+              <button
+                type="button"
+                className="turn-history-endgame-analytics-btn"
+                onClick={event => {
+                  event.stopPropagation()
+                  onOpenEndgameAnalytics()
+                }}
+              >
+                Analytics
+              </button>
+            ) : null}
+          </div>
         ) : null}
         {isEndgameEntry && renderEndgameRevealsByPlayer(turn)}
         {(showHistoryGains ||

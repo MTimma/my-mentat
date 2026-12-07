@@ -129,7 +129,7 @@ import {
 } from '../../utils/kwisatzHaderach'
 import {
   endgameHasPendingWork,
-  endgameHasUnrevealedIntrigue,
+  endgameRevealIncomplete,
   findRevealedEndgameCard,
   getNextEndgameRevealPlayerId,
   revealEndgameIntrigueSelection,
@@ -424,6 +424,7 @@ export type GameAction =
     | { type: 'FINALIZE_ENDGAME' }
     | { type: 'REVEAL_ENDGAME_INTRIGUE'; playerId: number; cardIds: number[] }
     | { type: 'REVEAL_ENDGAME_INTRIGUE_CARD'; playerId: number; cardId: number }
+    | { type: 'CONFIRM_ENDGAME_REVEAL'; playerId: number }
     | { type: 'SANDBOX_SET_IMPERIUM_ROW'; cardIds: number[] }
     | { type: 'SANDBOX_SET_TLEILAXU_ROW'; cardIds: number[] }
     | { type: 'SANDBOX_SET_CONFLICT'; conflictId: number }
@@ -958,7 +959,12 @@ function enterEndgameRevealPhase(state: GameState): GameState {
     canEndTurn: false,
     currTurn: null,
   }
-  return skipEndgameRevealPlayersWithNoIntrigue(initial)
+  // Nobody holds intrigue: nothing to reveal, resolve immediately.
+  if (!initial.players.some(p => p.intrigueCount > 0)) {
+    return finalizeEndgame(initial)
+  }
+  // Otherwise each leader reveals (optional) and confirms before the game resolves.
+  return initial
 }
 
 function finalizeEndgameAfterCombat(state: GameState): GameState {
@@ -968,8 +974,8 @@ function finalizeEndgameAfterCombat(state: GameState): GameState {
 function afterEndgamePlayerAction(state: GameState): GameState {
   if (state.phase !== GamePhase.END_GAME || state.endgameWinners) return state
   if (endgameHasPendingWork(state)) return state
-  // Optional per-card reveal: wait for the player to finish or finalize explicitly.
-  if (endgameHasUnrevealedIntrigue(state)) return state
+  // Wait for every leader to confirm their reveal before resolving.
+  if (endgameRevealIncomplete(state)) return state
   return advanceEndgameQueue(state)
 }
 
@@ -3661,6 +3667,7 @@ const SANDBOX_BLOCKED_PLAY_ACTIONS: ReadonlySet<GameAction['type']> = new Set([
   'OPPONENT_NO_CARD_ACK',
   'REVEAL_ENDGAME_INTRIGUE',
   'REVEAL_ENDGAME_INTRIGUE_CARD',
+  'CONFIRM_ENDGAME_REVEAL',
   'RESOLVE_ENDGAME',
   'FINALIZE_ENDGAME',
 ])
@@ -5591,16 +5598,26 @@ function gameReducerInternal(state: GameState, action: GameAction): GameState {
       if ((state.endgameRevealedIntrigue?.[playerId] ?? []).some(c => c.id === cardId)) return state
 
       const { state: afterReveal, applyQueue } = revealEndgameIntrigueSelection(state, playerId, [card])
-      const withEffect = applyEndgameQueueNow({
+      return applyEndgameQueueNow({
         ...afterReveal,
         endgameApplyQueue: [...(afterReveal.endgameApplyQueue ?? []), ...applyQueue],
       })
+    }
+    case 'CONFIRM_ENDGAME_REVEAL': {
+      const { playerId } = action
+      if (state.phase !== GamePhase.END_GAME || state.endgameWinners) return state
+      if (endgameHasBlockingInput(state)) return state
+      const player = state.players.find(p => p.id === playerId)
+      if (!player) return state
 
-      // Once every slot is filled and nothing is pending, resolve automatically.
-      if (!endgameHasUnrevealedIntrigue(withEffect) && !endgameHasBlockingInput(withEffect)) {
-        return finalizeEndgame(withEffect)
+      const done = new Set(state.endgameRevealDonePlayers ?? [])
+      done.add(playerId)
+      const next: GameState = { ...state, endgameRevealDonePlayers: done }
+      // Resolve once every leader has confirmed their reveal.
+      if (state.players.every(p => done.has(p.id))) {
+        return finalizeEndgame(next)
       }
-      return withEffect
+      return next
     }
     case 'REVEAL_ENDGAME_INTRIGUE': {
       const { playerId, cardIds } = action

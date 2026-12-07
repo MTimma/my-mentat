@@ -3742,9 +3742,10 @@ const TurnControls = forwardRef<TurnControlsHandle, TurnControlsProps>(function 
                 <button
                   type="button"
                   className={`see-leader-button leader-avatar-btn ${activePlayer.color}`}
-                  onClick={() => setIsLeaderImageOpen(true)}
+                  onClick={() => setIsLeaderImageOpen(open => !open)}
                   title={`View ${activePlayer.leader.name}`}
                   aria-label={`View ${activePlayer.leader.name}`}
+                  aria-pressed={isLeaderImageOpen}
                 >
                   {getLeaderIconPath(activePlayer.leader.name) ? (
                     <img

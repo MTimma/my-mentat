@@ -42,7 +42,8 @@ import {
 } from './utils/birdseyeTurnChrome'
 import { getRemainingDeploySlots } from './utils/dreadnoughtLifecycle'
 import { getRemainingTroopDeploySlots } from './utils/troops'
-import EndgameOverlay from './components/EndgameOverlay/EndgameOverlay'
+import EndgameAnalyticsModal from './components/EndgameOverlay/EndgameAnalyticsModal'
+import CardSearch from './components/CardSearch/CardSearch'
 import { mergeEndgameHistoryRow } from './utils/endgameHistoryDisplay'
 import { isEndgameHistoryEntry } from './utils/turnGainsDisplay'
 import { getConflictRewardsHistoryLabel } from './utils/turnHistoryDisplay'
@@ -184,6 +185,7 @@ const GameContent = ({
     dispatch,
     getRecordedEventCount,
     exportSaveDoc,
+    gameTitle,
   } = useGame()
 
   const {
@@ -200,8 +202,10 @@ const GameContent = ({
   const [undoToSetup, setUndoToSetup] = useState(false)
   const [redoConfirmIndex, setRedoConfirmIndex] = useState<number | null>(null)
   const [deployEdit, setDeployEdit] = useState<DeployEditSession | null>(null)
-  /** Endgame results modal can be dismissed; the history bar reopens it. */
-  const [isEndgameHidden, setIsEndgameHidden] = useState(false)
+  /** Endgame analytics panel (covers the right side). */
+  const [isEndgameAnalyticsOpen, setIsEndgameAnalyticsOpen] = useState(false)
+  /** Endgame: player whose intrigue reveal picker is open. */
+  const [endgamePickerPlayerId, setEndgamePickerPlayerId] = useState<number | null>(null)
 
   const [isTurnHistoryOpen, setIsTurnHistoryOpen] = useState(
     () =>
@@ -254,9 +258,12 @@ const GameContent = ({
     setMemnonHighCouncilRewardId(null)
   }, [gameState.activePlayerId])
 
-  // Re-show the endgame modal whenever a new endgame begins.
+  // Close the endgame analytics panel when the game leaves the endgame.
   useEffect(() => {
-    if (gameState.phase !== GamePhase.END_GAME) setIsEndgameHidden(false)
+    if (gameState.phase !== GamePhase.END_GAME) {
+      setIsEndgameAnalyticsOpen(false)
+      setEndgamePickerPlayerId(null)
+    }
   }, [gameState.phase])
 
   useEffect(() => {
@@ -602,8 +609,20 @@ const GameContent = ({
     dispatch({ type: 'REVEAL_ENDGAME_INTRIGUE_CARD', playerId, cardId })
   }
 
-  const handleFinalizeEndgame = () => {
-    dispatch({ type: 'FINALIZE_ENDGAME' })
+  const handleOpenEndgamePicker = (playerId: number) => {
+    setEndgamePickerPlayerId(playerId)
+  }
+
+  const handleConfirmEndgameReveal = (playerId: number) => {
+    dispatch({ type: 'CONFIRM_ENDGAME_REVEAL', playerId })
+  }
+
+  const handlePickEndgameIntrigue = (cards: Card[]) => {
+    const card = cards[0]
+    if (endgamePickerPlayerId != null && card) {
+      handleRevealEndgameIntrigueCard(endgamePickerPlayerId, card.id)
+    }
+    setEndgamePickerPlayerId(null)
   }
 
   const handlePlaceAgent = (spaceId: number, extraData?: { spiceCost: number; solariReward: number }) => {
@@ -1029,20 +1048,8 @@ const GameContent = ({
   const viewingEndgameHistory =
     isViewingHistory && isEndgameHistoryEntry(displayState)
 
-  // Navigating to the endgame history row should reopen the results modal.
-  useEffect(() => {
-    if (viewingEndgameHistory) setIsEndgameHidden(false)
-  }, [viewingEndgameHistory])
-
   const liveCombatRewardsPhase =
     !isViewingHistory && gameState.phase === GamePhase.COMBAT_REWARDS
-
-  const endgameOverlayAvailable =
-    (gameState.phase === GamePhase.END_GAME && !isViewingHistory) || viewingEndgameHistory
-
-  const showEndgameOverlay = endgameOverlayAvailable && !isEndgameHidden
-
-  const showEndgameHistoryToggle = endgameOverlayAvailable && isEndgameHidden
 
   const endgameOverlayState = useMemo(() => {
     if (viewingEndgameHistory && viewingTurnIndex != null) {
@@ -2229,6 +2236,8 @@ const GameContent = ({
           playAreaTopSlot={playAreaTopSlot}
           desktopPlayAreaLayout={desktopPlayAreaLayout}
           onDesktopPlayAreaLayoutChange={setDesktopPlayAreaLayout}
+          onRevealEndgameIntrigue={handleOpenEndgamePicker}
+          onConfirmEndgameReveal={handleConfirmEndgameReveal}
           desertAmbush={desertAmbushRetreat}
           testOfHumanity={
             humanityPromptOpen
@@ -2303,6 +2312,8 @@ const GameContent = ({
       humanityPromptOpen,
       humanityDiscardOpponentId,
       desertAmbushRetreat,
+      handleOpenEndgamePicker,
+      handleConfirmEndgameReveal,
     ]
   )
 
@@ -2462,16 +2473,21 @@ const GameContent = ({
             .filter(Boolean)
             .join(' ')}
         >
-          <EndgameOverlay
-            gameState={endgameOverlayState}
-            analyticsSourceState={gameState}
-            isVisible={showEndgameOverlay}
-            readOnly={viewingEndgameHistory}
-            containerRef={mainAreaRef}
-            onRevealIntrigueCard={handleRevealEndgameIntrigueCard}
-            onFinalizeEndgame={handleFinalizeEndgame}
-            onHide={() => setIsEndgameHidden(true)}
-          />
+          {endgamePickerPlayerId != null ? (
+            <div className="endgame-reveal-picker">
+              <CardSearch
+                embedded
+                isOpen
+                cards={gameState.intrigueDeck}
+                selectionCount={1}
+                onSelect={handlePickEndgameIntrigue}
+                onCancel={() => setEndgamePickerPlayerId(null)}
+                isRevealTurn={false}
+                text="Reveal an intrigue card"
+                cancelButtonText="Cancel"
+              />
+            </div>
+          ) : null}
           {renderImageBoard(
               dockImperiumAboveBoard ? imperiumRowEl : undefined,
               sandboxBarInPlayAreaDock ? sandboxSessionBarEl : undefined
@@ -2490,8 +2506,7 @@ const GameContent = ({
             onLoadSave={onLoadSave}
             hideLiveTurn={hideLiveTurn}
             topSlot={sandboxBarInHistoryDock ? sandboxSessionBarEl : undefined}
-            showEndgameToggle={showEndgameHistoryToggle}
-            onOpenEndgame={() => setIsEndgameHidden(false)}
+            onOpenEndgameAnalytics={() => setIsEndgameAnalyticsOpen(true)}
             {...turnHistoryUndoProps}
           />
         )}
@@ -2982,8 +2997,7 @@ const GameContent = ({
           onReturnToCurrent={returnToCurrent}
           onLoadSave={onLoadSave}
           hideLiveTurn={hideLiveTurn}
-          showEndgameToggle={showEndgameHistoryToggle}
-          onOpenEndgame={() => setIsEndgameHidden(false)}
+          onOpenEndgameAnalytics={() => setIsEndgameAnalyticsOpen(true)}
           onClose={() => {
             setIsTurnHistoryOpen(false)
             if (!inSandboxSetup) {
@@ -2993,6 +3007,13 @@ const GameContent = ({
           {...turnHistoryUndoProps}
         />
       )}
+      <EndgameAnalyticsModal
+        gameState={endgameOverlayState}
+        analyticsSourceState={gameState}
+        gameName={gameTitle}
+        isVisible={isEndgameAnalyticsOpen}
+        onClose={() => setIsEndgameAnalyticsOpen(false)}
+      />
       <UndoConfirmDialog
         isOpen={undoToSetup || undoTargetIndex !== null}
         targetTurnIndex={undoToSetup ? 0 : (undoTargetIndex ?? 0)}

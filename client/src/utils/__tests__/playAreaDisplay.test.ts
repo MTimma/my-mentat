@@ -5,6 +5,7 @@ import {
   CustomEffect,
   FactionType,
   GainSource,
+  GamePhase,
   IntrigueCardType,
   TurnType,
   type Card,
@@ -296,6 +297,19 @@ describe('playAreaDisplay', () => {
     expect(getPlayedIntrigueCardsForTurnView(gameState, player).map(c => c.id)).toEqual([1])
     expect(getPlayedIntrigueCardsForTurnView(gameState, other)).toEqual([])
     expect(getPlayedIntrigueCardsForTurnView(undefined, player)).toEqual([])
+  })
+
+  it('getPlayedIntrigueCardsForTurnView shows endgame revealed intrigue for every player', () => {
+    const corner = stubIntrigue(9, 'Corner the Market')
+    const player = stubPlayer({ id: 0 })
+    const other = stubPlayer({ id: 1 })
+    const gameState = {
+      phase: GamePhase.END_GAME,
+      endgameRevealedIntrigue: { 0: [corner] },
+    } as unknown as GameState
+
+    expect(getPlayedIntrigueCardsForTurnView(gameState, player).map(c => c.id)).toEqual([9])
+    expect(getPlayedIntrigueCardsForTurnView(gameState, other)).toEqual([])
   })
 
   it('getActiveIntrigueCardsForTurnView returns this player\'s active-this-round intrigues', () => {

@@ -1041,6 +1041,23 @@
   white-space: nowrap;
 }
 
+.image-board__endgame-toggle-btn {
+  position: absolute;
+  z-index: 6;
+  transform: translate(-50%, -50%);
+  margin: 0;
+  pointer-events: auto;
+  white-space: nowrap;
+  background: var(--setup-modal-bg);
+  color: var(--setup-modal-text);
+  border: 1px solid var(--setup-modal-line);
+}
+
+.image-board__endgame-toggle-btn:hover {
+  background: var(--setup-modal-hover);
+  border-color: var(--setup-modal-line);
+}
+
 .image-board__conflict-panel {
   position: absolute;
   pointer-events: none;

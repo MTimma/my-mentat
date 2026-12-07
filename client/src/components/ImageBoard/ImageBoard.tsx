@@ -236,6 +236,13 @@ interface ImageBoardProps {
   playAreaTopSlot?: ReactNode
   desktopPlayAreaLayout?: DesktopPlayAreaLayout
   onDesktopPlayAreaLayoutChange?: (layout: DesktopPlayAreaLayout) => void
+  /** Endgame: show a button under "Board decks & discards" to reopen the results modal. */
+  showEndgameToggle?: boolean
+  onOpenEndgame?: () => void
+  /** Endgame: open the intrigue reveal picker for a player. */
+  onRevealEndgameIntrigue?: (playerId: number) => void
+  /** Endgame: confirm a player's reveal. */
+  onConfirmEndgameReveal?: (playerId: number) => void
 }
 
 const FACTIONS: FactionType[] = [
@@ -317,6 +324,10 @@ const ImageBoard: React.FC<ImageBoardProps> = ({
   playAreaTopSlot,
   desktopPlayAreaLayout,
   onDesktopPlayAreaLayoutChange,
+  showEndgameToggle = false,
+  onOpenEndgame,
+  onRevealEndgameIntrigue,
+  onConfirmEndgameReveal,
 }) => {
   const boardMediaRef = useRef<HTMLDivElement>(null)
   const boardStageRef = useRef<HTMLDivElement>(null)
@@ -706,6 +717,8 @@ const ImageBoard: React.FC<ImageBoardProps> = ({
         birdseyeInteractionsHostRef={birdseyeInteractionsHostRef}
         testOfHumanity={testOfHumanity}
         desertAmbush={desertAmbush}
+        onRevealEndgameIntrigue={onRevealEndgameIntrigue}
+        onConfirmEndgameReveal={onConfirmEndgameReveal}
         troopDeploy={troopDeploy}
         dreadnoughtDeploy={dreadnoughtDeploy}
         specimenDeploy={specimenDeploy}
@@ -823,6 +836,22 @@ const ImageBoard: React.FC<ImageBoardProps> = ({
           >
             Board decks & discards
           </button>
+          {showEndgameToggle && onOpenEndgame ? (
+            <button
+              type="button"
+              className="sandbox-session-bar__btn image-board__endgame-toggle-btn"
+              style={{
+                left: `${boardDecksPoint.x}%`,
+                top: `calc(${boardDecksPoint.y}% + 2.4rem)`,
+              }}
+              onClick={event => {
+                event.stopPropagation()
+                onOpenEndgame()
+              }}
+            >
+              Endgame results
+            </button>
+          ) : null}
           {boardDecksOpen ? (
             <BoardDecksModal
               piles={listBoardDeckPiles(gameStateForMarkers)}

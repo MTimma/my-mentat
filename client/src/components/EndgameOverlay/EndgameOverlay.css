@@ -10,6 +10,45 @@
   pointer-events: none;
 }
 
+/* Analytics panel covers the right side (turn history + play areas). */
+.endgame-analytics-overlay {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(50vw, 760px);
+  z-index: var(--z-modal-overlay);
+  display: flex;
+  justify-content: flex-end;
+  pointer-events: none;
+}
+
+.endgame-analytics-panel {
+  pointer-events: auto;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--setup-modal-bg);
+  border-left: 1px solid var(--setup-modal-line);
+  box-shadow: var(--setup-modal-shadow);
+  color: var(--setup-modal-text);
+  font-family: var(--font-log);
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+}
+
+.endgame-analytics-panel .endgame-analytics {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+@media (max-width: 720px) {
+  .endgame-analytics-overlay {
+    width: 100vw;
+  }
+}
+
 .endgame-backdrop {
   position: absolute;
   inset: 0;
@@ -35,11 +74,13 @@
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  background: var(--chrome-surface-raised);
-  border: 1px solid var(--chrome-border-accent-strong);
-  border-radius: 12px;
-  box-shadow: var(--chrome-shadow-panel);
-  color: var(--chrome-text);
+  background: var(--setup-modal-bg);
+  border: 1px solid var(--setup-modal-line);
+  border-radius: var(--setup-modal-radius);
+  box-shadow: var(--setup-modal-shadow);
+  color: var(--setup-modal-text);
+  font-family: var(--font-log);
+  font-variant-numeric: tabular-nums;
 }
 
 /* Suppress the global gold click outline inside the endgame modal. */
@@ -62,7 +103,7 @@
   justify-content: space-between;
   gap: 12px;
   padding: 16px 18px 10px;
-  border-bottom: 1px solid var(--chrome-border);
+  border-bottom: 1px solid var(--setup-modal-line-soft);
   flex-shrink: 0;
 }
 
@@ -72,7 +113,14 @@
   font-weight: 800;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: var(--chrome-highlight-name);
+  color: var(--setup-modal-text);
+}
+
+.endgame-modal-title-game {
+  color: var(--setup-modal-text-muted);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: none;
 }
 
 .endgame-tabs {
@@ -254,9 +302,17 @@
 }
 
 .endgame-standing--winner {
-  border-color: var(--chrome-success-border);
-  box-shadow: inset 0 0 0 1px var(--chrome-success-border);
-  background: var(--chrome-success-bg);
+  border-color: rgba(255, 215, 0, 0.85);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 215, 0, 0.6),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 0 12px rgba(255, 215, 0, 0.18);
+  background: linear-gradient(
+    180deg,
+    rgba(255, 230, 120, 0.4) 0%,
+    rgba(255, 215, 0, 0.24) 45%,
+    rgba(230, 184, 0, 0.18) 100%
+  );
 }
 
 .endgame-standing-rank {
@@ -335,31 +391,6 @@
   width: 12px;
   height: 12px;
   object-fit: contain;
-}
-
-.endgame-actions {
-  display: flex;
-  justify-content: flex-end;
-}
-
-.endgame-finalize-button {
-  border: 1px solid var(--chrome-border-accent-strong);
-  background: var(--chrome-accent-hover);
-  color: var(--chrome-text-strong);
-  border-radius: 6px;
-  padding: 9px 18px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.endgame-finalize-button:hover:enabled {
-  background: var(--chrome-accent-muted);
-  border-color: var(--chrome-accent-ring);
-}
-
-.endgame-finalize-button:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
 }
 
 .endgame-standing-name {

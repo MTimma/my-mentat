@@ -502,7 +502,7 @@ describe('Leader gains leftover layout', () => {
     expect(seatChromeCss).not.toContain('birdseye-controls-out-left')
     expect(seatChromeCss).not.toContain('birdseye-seat__controls-row--dock')
     const desktopIdx = cluster.indexOf('/* desktop6 */')
-    const desktopBlock = cluster.slice(desktopIdx, desktopIdx + 3500)
+    const desktopBlock = cluster.slice(desktopIdx, desktopIdx + 5000)
     expect(desktopBlock).toContain('combat-area-cluster__seat-leader-stack')
     const gainsSlot = desktopBlock.slice(
       desktopBlock.indexOf('combat-area-cluster__seat-gains-slot'),
@@ -560,7 +560,7 @@ describe('Leader gains leftover layout', () => {
 
   it('keeps desktop gains above the leader, not in the play-area column', () => {
     const desktopIdx = cluster.indexOf('/* desktop6 */')
-    const desktopBlock = cluster.slice(desktopIdx, desktopIdx + 3500)
+    const desktopBlock = cluster.slice(desktopIdx, desktopIdx + 5000)
     expect(desktopBlock).toContain('combat-area-cluster__seat-head')
     expect(desktopBlock.indexOf('BirdseyeSeatGains')).toBeLessThan(
       desktopBlock.indexOf('combat-area-cluster__seat-leader')

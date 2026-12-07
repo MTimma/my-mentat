@@ -351,6 +351,10 @@ export interface CombatAreaClusterProps {
   testOfHumanity?: TestOfHumanitySeatPrompt | null
   /** Desert Ambush: force one enemy unit to retreat per troop deployed this turn. */
   desertAmbush?: DesertAmbushRetreatActions
+  /** Endgame: open the intrigue reveal picker for a player. */
+  onRevealEndgameIntrigue?: (playerId: number) => void
+  /** Endgame: confirm a player's reveal (resolves once every leader confirms). */
+  onConfirmEndgameReveal?: (playerId: number) => void
 }
 
 const CombatAreaCluster: React.FC<CombatAreaClusterProps> = ({
@@ -385,6 +389,8 @@ const CombatAreaCluster: React.FC<CombatAreaClusterProps> = ({
   onDesktopPlayAreaLayoutChange,
   testOfHumanity = null,
   desertAmbush,
+  onRevealEndgameIntrigue,
+  onConfirmEndgameReveal,
 }) => {
   const [detailPlayerId, setDetailPlayerId] = useState<number | null>(null)
   const [internalPlayAreaLayout, setInternalPlayAreaLayout] = useState<DesktopPlayAreaLayout>(
@@ -433,6 +439,34 @@ const CombatAreaCluster: React.FC<CombatAreaClusterProps> = ({
       height: `${gridHeightPercent}%`,
     }
   }, [gridHeightPercent, isLinear, style])
+
+  /** Endgame: reuse the conflict-rewards seat controls (intrigue slot + Continue). */
+  const buildEndgameActions = (player: Player): BirdseyeSeatActions | null => {
+    if (!gameState || gameState.phase !== GamePhase.END_GAME) return null
+    if (gameState.endgameWinners || gameState.historyEntryKind) return null
+    if (!onRevealEndgameIntrigue) return null
+    const confirmed = gameState.endgameRevealDonePlayers?.has(player.id) ?? false
+    return {
+      playDisabled: true,
+      revealDisabled: true,
+      intrigueDisabled: player.intrigueCount === 0,
+      intrigueCount: player.intrigueCount,
+      techCount: 0,
+      techDisabled: true,
+      showTech: false,
+      hidePlayReveal: true,
+      showEndTurn: true,
+      endTurnDisabled: confirmed,
+      endTurnTitle: confirmed ? 'Confirmed' : 'Confirm reveal',
+      endTurnLabel: confirmed ? 'Confirmed' : 'Continue',
+      agents: player.agents,
+      handCount: player.handCount,
+      onPlay: () => {},
+      onReveal: () => {},
+      onIntrigue: () => onRevealEndgameIntrigue(player.id),
+      onEndTurn: () => onConfirmEndgameReveal?.(player.id),
+    }
+  }
 
   const renderSeat = (playerId: number) => {
     const player = playerById.get(playerId)
@@ -573,6 +607,7 @@ const CombatAreaCluster: React.FC<CombatAreaClusterProps> = ({
     const seatPlayAreaCards = gameState
       ? getPlayAreaCardsForTurnView(gameState, player)
       : (player.playArea ?? [])
+    const endgameActions = buildEndgameActions(player)
 
     return (
       <div
@@ -638,7 +673,14 @@ const CombatAreaCluster: React.FC<CombatAreaClusterProps> = ({
                 showActiveActions && birdseyeActions ? birdseyeInteractionsHostRef : undefined
               }
             />
-            {showActiveActions && birdseyeActions ? (
+            {endgameActions ? (
+              <BirdseyeDesktopControls
+                player={player}
+                actions={endgameActions}
+                gameState={gameState}
+                isHistoryView={birdseyeIsHistoryView}
+              />
+            ) : showActiveActions && birdseyeActions ? (
               <BirdseyeDesktopControls
                 player={player}
                 actions={birdseyeActions}

@@ -115,9 +115,10 @@ const PlayFooterToolbar = ({
         <button
           type="button"
           className={`see-leader-button leader-avatar-btn ${player.color}`}
-          onClick={() => setIsLeaderImageOpen(true)}
+          onClick={() => setIsLeaderImageOpen(open => !open)}
           title="See Leader"
           aria-label={`View ${player.leader.name}`}
+          aria-pressed={isLeaderImageOpen}
         >
           {leaderIconPath ? (
             <img src={leaderIconPath} alt="" className="see-leader-icon" draggable={false} />

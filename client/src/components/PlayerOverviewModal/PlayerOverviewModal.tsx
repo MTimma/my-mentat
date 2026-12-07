@@ -148,9 +148,14 @@ const PlayerOverviewModal = ({
                         <button
                           type="button"
                           className="see-leader-button"
-                          onClick={() => setLeaderImagePlayer(player)}
+                          onClick={() =>
+                            setLeaderImagePlayer(current =>
+                              current?.id === player.id ? null : player
+                            )
+                          }
                           title="See Leader"
                           aria-label={`View ${player.leader.name}`}
+                          aria-pressed={leaderImagePlayer?.id === player.id}
                         >
                           See Leader
                         </button>
