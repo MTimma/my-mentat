@@ -11,6 +11,7 @@ import {
   isCombatHistoryEntry,
   isConflictRewardsHistoryEntry,
   isEndgameHistoryEntry,
+  isFinalStandingsHistoryEntry,
   groupCombatHistoryGainsByPlayer,
   getOtherPlayersGainsForTurnState,
   getDreadnoughtsDeployedToConflict,
@@ -34,6 +35,7 @@ import {
 } from '../utils/turnHistoryDisplay'
 import {
   hasEndgameRowContent,
+  isEndgameResolved,
   isLiveEndgameEntry,
   mergeEndgameHistoryRow,
   shouldHideLiveHistoryEntry,
@@ -58,7 +60,6 @@ import {
 } from '../utils/playChromeTheme'
 import SetupSnapshotPreview from './SetupSnapshotPreview/SetupSnapshotPreview'
 import TurnGainsDisplay from './TurnGainsDisplay/TurnGainsDisplay'
-import { EndgameStandings } from './EndgameOverlay/EndgameStandings'
 import { type LoadSaveFn } from '../api/gamesApi'
 import TurnHistoryNav from './TurnHistoryNav/TurnHistoryNav'
 import { TurnHistoryUndoButton } from './TurnHistoryUndoButton'
@@ -283,7 +284,11 @@ const TurnHistory: React.FC<TurnHistoryProps> = ({
     )
   }
 
-  const renderCombatGainsByPlayer = (turn: GameState, gains: Gain[]) => {
+  const renderCombatGainsByPlayer = (
+    turn: GameState,
+    gains: Gain[],
+    showSourceTitles = true
+  ) => {
     const groups = groupCombatHistoryGainsByPlayer(gains)
     if (groups.length === 0) return null
 
@@ -298,7 +303,7 @@ const TurnHistory: React.FC<TurnHistoryProps> = ({
                 gains={playerGains}
                 playerId={playerId}
                 playerColor={player?.color}
-                showSourceTitles
+                showSourceTitles={showSourceTitles}
                 inlineTrash
                 resolveCard={makeResolveCardForPlayer(turn, playerId)}
               />
@@ -337,6 +342,7 @@ const TurnHistory: React.FC<TurnHistoryProps> = ({
   }
 
   const getHistoryRowTitle = (turn: GameState, index: number): string => {
+    if (turn.historyEntryKind === 'final-standings') return 'Final standing'
     if (turn.historyEntryKind === 'endgame') return 'Endgame'
     if (turn.historyEntryKind === 'conflict-rewards') return getConflictRewardsHistoryLabel()
     if (turn.historyEntryKind === 'combat') return getCombatHistoryLabel(turn)
@@ -492,6 +498,7 @@ const TurnHistory: React.FC<TurnHistoryProps> = ({
     turn: GameState,
     options: {
       groupGainsByPlayer: boolean
+      hideSourceTitles?: boolean
       gains: Gain[]
       gainsForDisplay: Gain[]
       troopsDeployed: number
@@ -504,6 +511,7 @@ const TurnHistory: React.FC<TurnHistoryProps> = ({
   ) => {
     const {
       groupGainsByPlayer,
+      hideSourceTitles = false,
       gains,
       gainsForDisplay,
       troopsDeployed,
@@ -517,7 +525,7 @@ const TurnHistory: React.FC<TurnHistoryProps> = ({
     return (
       <div className="turn-history-gains">
         {groupGainsByPlayer ? (
-          renderCombatGainsByPlayer(turn, gains)
+          renderCombatGainsByPlayer(turn, gains, !hideSourceTitles)
         ) : (
           <>
             <TurnGainsDisplay
@@ -563,6 +571,7 @@ const TurnHistory: React.FC<TurnHistoryProps> = ({
     isCombatEntry: boolean
     isConflictRewardsEntry: boolean
     isEndgameEntry: boolean
+    isFinalStandingsEntry: boolean
     isMetaEntry: boolean
     isRoundStartEntry: boolean
     isSetupEntry: boolean
@@ -593,6 +602,7 @@ const TurnHistory: React.FC<TurnHistoryProps> = ({
     isCombatEntry,
     isConflictRewardsEntry,
     isEndgameEntry,
+    isFinalStandingsEntry,
     isMetaEntry,
     isRoundStartEntry,
     isSetupEntry,
@@ -616,37 +626,25 @@ const TurnHistory: React.FC<TurnHistoryProps> = ({
     troopsRetreated,
   }: PlayerTurnRowContentProps) => {
     const groupGainsByPlayer =
-      isConflictRewardsEntry || isLegacyCombinedCombatHistoryEntry(turn) || isEndgameEntry
+      isConflictRewardsEntry ||
+      isLegacyCombinedCombatHistoryEntry(turn) ||
+      isEndgameEntry ||
+      isFinalStandingsEntry
     const outcomes = (
       <>
         {isSetupEntry ? (
           <SetupSnapshotPreview imperiumRow={turn.imperiumRow} currentConflict={turn.currentConflict} />
         ) : null}
-        {isEndgameEntry ? (
-          <div className="turn-history-endgame-standings">
-            <EndgameStandings gameState={turn} />
-            {onOpenEndgameAnalytics ? (
-              <button
-                type="button"
-                className="turn-history-endgame-analytics-btn"
-                onClick={event => {
-                  event.stopPropagation()
-                  onOpenEndgameAnalytics()
-                }}
-              >
-                Analytics
-              </button>
-            ) : null}
-          </div>
-        ) : null}
         {isEndgameEntry && renderEndgameRevealsByPlayer(turn)}
         {(showHistoryGains ||
           isConflictRewardsEntry ||
           isLegacyCombinedCombatHistoryEntry(turn) ||
-          isEndgameEntry) &&
+          isEndgameEntry ||
+          isFinalStandingsEntry) &&
           showStandardGains &&
           renderStandardGainsBlock(turn, {
             groupGainsByPlayer,
+            hideSourceTitles: isFinalStandingsEntry,
             gains,
             gainsForDisplay,
             troopsDeployed,
@@ -662,6 +660,20 @@ const TurnHistory: React.FC<TurnHistoryProps> = ({
             {turn.endgameWinners
               .map(id => turn.players.find(p => p.id === id)?.leader.name ?? `P${id}`)
               .join(', ')}
+          </div>
+        ) : null}
+        {isFinalStandingsEntry && onOpenEndgameAnalytics ? (
+          <div className="turn-history-final-standings-actions">
+            <button
+              type="button"
+              className="turn-history-endgame-analytics-btn"
+              onClick={event => {
+                event.stopPropagation()
+                onOpenEndgameAnalytics()
+              }}
+            >
+              Analytics
+            </button>
           </div>
         ) : null}
         {showHistoryGains && otherPlayerGains.length > 0 && renderOtherPlayerGains(turn)}
@@ -684,7 +696,13 @@ const TurnHistory: React.FC<TurnHistoryProps> = ({
       </>
     )
 
-    const actionBand = isEndgameEntry ? (
+    const actionBand = isFinalStandingsEntry ? (
+      <div className="turn-history-action-band turn-history-action-band--meta">
+        <span className="turn-history-action-kind turn-history-action-kind--endgame">
+          Final standing
+        </span>
+      </div>
+    ) : isEndgameEntry ? (
       <div className="turn-history-action-band turn-history-action-band--meta">
         <span className="turn-history-action-kind turn-history-action-kind--endgame">
           {turn.endgameWinners?.length ? 'Endgame' : 'Endgame intrigue reveal'}
@@ -771,6 +789,9 @@ const TurnHistory: React.FC<TurnHistoryProps> = ({
                 {turn.endgameWinners?.length ? 'Endgame' : 'Endgame intrigue reveal'}
               </span>
             )}
+            {isFinalStandingsEntry && (
+              <span className="turn-label turn-label--endgame">Final standing</span>
+            )}
             {isRoundStartEntry && (
               <span className="turn-label">{getRoundStartLabel(turn)}</span>
             )}
@@ -844,6 +865,7 @@ const TurnHistory: React.FC<TurnHistoryProps> = ({
     const isReplayMetaRow =
       turn.historyEntryKind === 'combat' ||
       turn.historyEntryKind === 'conflict-rewards' ||
+      turn.historyEntryKind === 'final-standings' ||
       isEndgameRow
     if (isReplayMetaRow && viewingTurnIndex === index) {
       if (isEndgameRow) onOpenEndgame?.()
@@ -862,6 +884,7 @@ const TurnHistory: React.FC<TurnHistoryProps> = ({
           if (viewingTurnIndex === null) {
             if (inSandboxSetup) return 'Setup'
             if (isCombatIntrigueHistoryEntry(currentGameState)) return getCombatIntrigueCardsLabel()
+            if (isEndgameResolved(currentGameState)) return 'Final standing'
             return `Turn ${getLivePlayerTurnNumber(turns)} (Current)`
           }
           const snapshot = turns[viewingTurnIndex]
@@ -869,6 +892,7 @@ const TurnHistory: React.FC<TurnHistoryProps> = ({
           if (snapshot?.historyEntryKind === 'conflict-rewards') {
             return getConflictRewardsHistoryLabel()
           }
+          if (snapshot?.historyEntryKind === 'final-standings') return 'Final standing'
           if (snapshot?.historyEntryKind === 'endgame') return 'Endgame'
           if (snapshot && isRoundStartHistoryEntry(snapshot)) {
             return getRoundStartLabel(snapshot)
@@ -992,11 +1016,12 @@ const TurnHistory: React.FC<TurnHistoryProps> = ({
           const isCombatEntry = isCombatHistoryEntry(displayTurn)
           const isConflictRewardsEntry = isConflictRewardsHistoryEntry(displayTurn)
           const isEndgameEntry = isEndgameHistoryEntry(displayTurn)
+          const isFinalStandingsEntry = isFinalStandingsHistoryEntry(displayTurn)
           const isMetaEntry = isMetaHistoryEntry(displayTurn)
           const isRoundStartEntry = isRoundStartHistoryEntry(displayTurn)
           const gains = getGainsForHistoryRow(displayTurn)
           const otherPlayerGains =
-            isCombatEntry || isConflictRewardsEntry || isEndgameEntry
+            isCombatEntry || isConflictRewardsEntry || isEndgameEntry || isFinalStandingsEntry
               ? []
               : getOtherPlayersGainsForTurnState(displayTurn)
           const playedIntrigue = getPlayedIntrigueForTurn(displayTurn)
@@ -1036,7 +1061,10 @@ const TurnHistory: React.FC<TurnHistoryProps> = ({
           const specimensDeployed = getSpecimensDeployedToConflict(displayTurn)
           const troopsRetreated = getTroopsRetreatedFromConflict(displayTurn)
           const showStandardGains =
-            isEndgameEntry || isConflictRewardsEntry || isLegacyCombinedCombatHistoryEntry(displayTurn)
+            isEndgameEntry ||
+            isFinalStandingsEntry ||
+            isConflictRewardsEntry ||
+            isLegacyCombinedCombatHistoryEntry(displayTurn)
               ? gains.length > 0
               : !isRevealTurn &&
                 (gainsForDisplay.length > 0 ||
@@ -1096,6 +1124,7 @@ const TurnHistory: React.FC<TurnHistoryProps> = ({
                 isCombatEntry,
                 isConflictRewardsEntry,
                 isEndgameEntry,
+                isFinalStandingsEntry,
                 isMetaEntry,
                 isRoundStartEntry,
                 isSetupEntry,
@@ -1233,6 +1262,7 @@ const TurnHistory: React.FC<TurnHistoryProps> = ({
             isCombatEntry: false,
             isConflictRewardsEntry: liveIsConflictRewards,
             isEndgameEntry: liveIsEndgame,
+            isFinalStandingsEntry: false,
             isMetaEntry: liveIsEndgame || liveIsConflictRewards,
             isRoundStartEntry: false,
             isSetupEntry: false,

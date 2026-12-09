@@ -68,6 +68,7 @@ export function getRewardDisplayName(type: RewardType, name?: string): string {
     case RewardType.DREADNOUGHT: return 'Dreadnought'
     case RewardType.FREIGHTER: return name || 'Freighter'
     case RewardType.TECH: return name || 'Tech'
+    case RewardType.PLACEMENT: return name || 'Placement'
 
     default: return type
   }

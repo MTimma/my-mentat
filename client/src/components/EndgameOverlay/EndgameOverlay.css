@@ -10,13 +10,13 @@
   pointer-events: none;
 }
 
-/* Analytics panel covers the right side (turn history + play areas). */
+/* Analytics panel covers the right side (turn history panel + play areas). */
 .endgame-analytics-overlay {
   position: fixed;
   top: 0;
   right: 0;
   bottom: 0;
-  width: min(50vw, 760px);
+  width: min(56vw, 900px);
   z-index: var(--z-modal-overlay);
   display: flex;
   justify-content: flex-end;

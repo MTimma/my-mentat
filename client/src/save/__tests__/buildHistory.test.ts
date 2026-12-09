@@ -128,9 +128,11 @@ describe('upsertEndgameHistoryRow', () => {
 
     let history = upsertEndgameHistoryRow([emptyEndgame], resolved)
     expect(history.filter(h => h.historyEntryKind === 'endgame')).toHaveLength(1)
+    expect(history.filter(h => h.historyEntryKind === 'final-standings')).toHaveLength(1)
 
     history = upsertEndgameHistoryRow(history, resolved)
     expect(history.filter(h => h.historyEntryKind === 'endgame')).toHaveLength(1)
+    expect(history.filter(h => h.historyEntryKind === 'final-standings')).toHaveLength(1)
   })
 
   it('appends a single endgame row when none exists', () => {
@@ -138,6 +140,7 @@ describe('upsertEndgameHistoryRow', () => {
     const resolved = { ...base, endgameWinners: [0] }
     const history = upsertEndgameHistoryRow([base], resolved)
     expect(history.filter(h => h.historyEntryKind === 'endgame')).toHaveLength(1)
+    expect(history.filter(h => h.historyEntryKind === 'final-standings')).toHaveLength(1)
   })
 
   it('leaves history unchanged when the endgame is not resolved', () => {

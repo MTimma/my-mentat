@@ -1,9 +1,9 @@
 import { BOARD_SPACES } from '../data/boardSpaces'
 import { GamePhase, GameState, TurnType } from '../types/GameTypes'
-import { shouldHideLiveHistoryEntry } from './endgameHistoryDisplay'
+import { isEndgameResolved, shouldHideLiveHistoryEntry } from './endgameHistoryDisplay'
 import { resolvePlayedCardsForTurn } from './revealTurnStats'
 
-/** Non-player rows: setup, round start, combat banner, conflict rewards, endgame. */
+/** Non-player rows: setup, round start, combat banner, conflict rewards, endgame, final standings. */
 export function isMetaHistoryEntry(turn: GameState | undefined): boolean {
   if (!turn) return false
   const kind = turn.historyEntryKind
@@ -12,7 +12,8 @@ export function isMetaHistoryEntry(turn: GameState | undefined): boolean {
     kind === 'round-start' ||
     kind === 'combat' ||
     kind === 'conflict-rewards' ||
-    kind === 'endgame'
+    kind === 'endgame' ||
+    kind === 'final-standings'
   )
 }
 
@@ -102,6 +103,10 @@ export function getHistoryRowLabel(
     if (liveState && isCombatIntrigueHistoryEntry(liveState)) {
       return getCombatIntrigueCardsLabel()
     }
+    // A resolved endgame has no live turn; the last row is the final standings.
+    if (liveState && isEndgameResolved(liveState)) {
+      return 'final standing'
+    }
     return `turn ${getLivePlayerTurnNumber(turns)}`
   }
   const turn = turns[index]
@@ -111,6 +116,7 @@ export function getHistoryRowLabel(
   if (turn.historyEntryKind === 'combat') return getCombatHistoryLabel(turn)
   if (turn.historyEntryKind === 'conflict-rewards') return getConflictRewardsHistoryLabel()
   if (turn.historyEntryKind === 'endgame') return 'endgame'
+  if (turn.historyEntryKind === 'final-standings') return 'final standing'
   if (isCombatIntrigueHistoryEntry(turn)) return getCombatIntrigueCardsLabel()
   const playerTurnNum = getPlayerTurnNumber(turns, index)
   return playerTurnNum != null ? `turn ${playerTurnNum}` : `turn ${index}`
@@ -143,6 +149,7 @@ export function getTurnActionLabel(turn: GameState): string {
 
 export function getHistoryRowBadge(turn: GameState, index: number, turns: GameState[]): string {
   if (turn.historyEntryKind === 'endgame') return 'Endgame'
+  if (turn.historyEntryKind === 'final-standings') return 'Final'
   if (turn.historyEntryKind === 'conflict-rewards') return 'Rewards'
   if (turn.historyEntryKind === 'combat') return 'Combat'
   if (isCombatIntrigueHistoryEntry(turn)) return ''
@@ -158,6 +165,7 @@ export type BirdseyeHistoryBannerKind =
   | 'combat'
   | 'conflict-rewards'
   | 'endgame'
+  | 'final-standings'
 
 export interface BirdseyeHistoryCell {
   historyIndex: number
@@ -187,7 +195,12 @@ export interface BirdseyeHistoryRoundGroup {
 }
 
 function bannerStartsRoundGroup(banner: BirdseyeHistoryBanner): boolean {
-  return banner.kind === 'round-start' || banner.kind === 'setup' || banner.kind === 'endgame'
+  return (
+    banner.kind === 'round-start' ||
+    banner.kind === 'setup' ||
+    banner.kind === 'endgame' ||
+    banner.kind === 'final-standings'
+  )
 }
 
 /**
@@ -273,6 +286,9 @@ function bannerForMeta(
   }
   if (turn.historyEntryKind === 'endgame') {
     return { kind: 'endgame', historyIndex, isLive, isPreview, label: 'Endgame' }
+  }
+  if (turn.historyEntryKind === 'final-standings') {
+    return { kind: 'final-standings', historyIndex, isLive, isPreview, label: 'Final standing' }
   }
   if (isRoundStartHistoryEntry(turn)) {
     return {

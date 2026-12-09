@@ -388,6 +388,8 @@ export enum GainSource {
   RESEARCH_TRACK = 'research-track',
   /** Immortality — gain tied to the Tleilaxu track. */
   TLEILAXU_TRACK = 'tleilaxu-track',
+  /** Endgame final standings placement. */
+  FINAL_STANDINGS = 'final-standings',
 }
 
 export interface Card {
@@ -767,6 +769,8 @@ export enum RewardType {
   SPECIMEN = 'Specimen',
   RESEARCH = 'Research',
   TLEILAXU = 'Tleilaxu',
+  /** Final standings placement (1st/2nd/3rd/4th). */
+  PLACEMENT = 'Placement',
 }
 
 export interface GameState {
@@ -894,8 +898,14 @@ export interface GameState {
   conflictTroopLosses?: Record<number, number>
   /** Immortality — Counterattack: players who played a combat intrigue during the current Conflict. */
   combatIntriguePlayersThisConflict?: number[]
-  /** Labels a row in `history` (setup, round start, combat banner, conflict rewards, endgame). */
-  historyEntryKind?: 'setup' | 'round-start' | 'combat' | 'conflict-rewards' | 'endgame'
+  /** Labels a row in `history` (setup, round start, combat banner, conflict rewards, endgame, final standings). */
+  historyEntryKind?:
+    | 'setup'
+    | 'round-start'
+    | 'combat'
+    | 'conflict-rewards'
+    | 'endgame'
+    | 'final-standings'
   /** All intrigue cards revealed at endgame, keyed by player id. */
   endgameRevealedIntrigue?: Record<number, IntrigueCard[]>
   /** Endgame-effect cards still waiting to be applied (may require choices). */

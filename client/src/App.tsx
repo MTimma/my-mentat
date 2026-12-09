@@ -2238,6 +2238,7 @@ const GameContent = ({
           onDesktopPlayAreaLayoutChange={setDesktopPlayAreaLayout}
           onRevealEndgameIntrigue={handleOpenEndgamePicker}
           onConfirmEndgameReveal={handleConfirmEndgameReveal}
+          onOpenEndgameAnalytics={() => setIsEndgameAnalyticsOpen(true)}
           desertAmbush={desertAmbushRetreat}
           testOfHumanity={
             humanityPromptOpen
@@ -2917,6 +2918,7 @@ const GameContent = ({
                     if (snapshot?.historyEntryKind === 'conflict-rewards') {
                       return getConflictRewardsHistoryLabel()
                     }
+                    if (snapshot?.historyEntryKind === 'final-standings') return 'Final standing'
                     if (snapshot?.historyEntryKind === 'endgame') return 'Endgame'
                     const turnNum = getPlayerTurnNumber(gameState.history, viewingTurnIndex)
                     const totalPlayerTurns = countPlayerTurns(gameState.history)

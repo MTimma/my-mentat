@@ -53,7 +53,8 @@ describe('endgame per-card reveal', () => {
     s = applyGameAction(s, { type: 'FINALIZE_ENDGAME' })
 
     expect(s.endgameWinners).toEqual([0])
-    expect(s.history[s.history.length - 1].historyEntryKind).toBe('endgame')
+    expect(s.history[s.history.length - 2].historyEntryKind).toBe('endgame')
+    expect(s.history[s.history.length - 1].historyEntryKind).toBe('final-standings')
   })
 
   it('resolves once every leader confirms their reveal', () => {

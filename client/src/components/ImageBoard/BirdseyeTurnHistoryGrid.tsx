@@ -45,9 +45,12 @@ function cellAriaLabel(parts: { played?: string; action: string }, player: Playe
 export function BirdseyeTurnHistoryGrid({
   playerIds,
   players,
+  onOpenEndgameAnalytics,
 }: {
   playerIds: number[]
   players: Player[]
+  /** Open the endgame analytics panel (covers the right side). */
+  onOpenEndgameAnalytics?: () => void
 }) {
   const { gameState } = useGame()
   const { viewingTurnIndex, isViewingHistory, goToTurn, returnToCurrent, hideLiveTurn } = useTimeTravel()
@@ -272,22 +275,39 @@ export function BirdseyeTurnHistoryGrid({
                       ? !isViewingHistory
                       : viewingTurnIndex === banner.historyIndex
                   return (
-                    <button
+                    <React.Fragment
                       key={`banner-${banner.historyIndex}-${banner.kind}-${rowIndex}`}
-                      type="button"
-                      className={[
-                        'birdseye-turn-history__banner',
-                        `birdseye-turn-history__banner--${banner.kind}`,
-                        isViewing ? 'birdseye-turn-history__banner--viewing' : '',
-                        banner.isPreview ? 'birdseye-turn-history__banner--preview' : '',
-                      ]
-                        .filter(Boolean)
-                        .join(' ')}
-                      onClick={() => handleBannerClick(banner.historyIndex, banner.isLive)}
-                      ref={isViewing ? activeCellRef : undefined}
                     >
-                      {banner.label}
-                    </button>
+                      <button
+                        type="button"
+                        className={[
+                          'birdseye-turn-history__banner',
+                          `birdseye-turn-history__banner--${banner.kind}`,
+                          isViewing ? 'birdseye-turn-history__banner--viewing' : '',
+                          banner.isPreview ? 'birdseye-turn-history__banner--preview' : '',
+                        ]
+                          .filter(Boolean)
+                          .join(' ')}
+                        onClick={() => handleBannerClick(banner.historyIndex, banner.isLive)}
+                        ref={isViewing ? activeCellRef : undefined}
+                      >
+                        {banner.label}
+                      </button>
+                      {banner.kind === 'final-standings' && onOpenEndgameAnalytics ? (
+                        <div className="birdseye-turn-history__final-actions">
+                          <button
+                            type="button"
+                            className="turn-history-endgame-analytics-btn"
+                            onClick={event => {
+                              event.stopPropagation()
+                              onOpenEndgameAnalytics()
+                            }}
+                          >
+                            Analytics
+                          </button>
+                        </div>
+                      ) : null}
+                    </React.Fragment>
                   )
                 }
 

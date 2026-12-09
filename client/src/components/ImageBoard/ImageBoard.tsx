@@ -243,6 +243,8 @@ interface ImageBoardProps {
   onRevealEndgameIntrigue?: (playerId: number) => void
   /** Endgame: confirm a player's reveal. */
   onConfirmEndgameReveal?: (playerId: number) => void
+  /** Endgame: open the analytics panel (covers the right side). */
+  onOpenEndgameAnalytics?: () => void
 }
 
 const FACTIONS: FactionType[] = [
@@ -328,6 +330,7 @@ const ImageBoard: React.FC<ImageBoardProps> = ({
   onOpenEndgame,
   onRevealEndgameIntrigue,
   onConfirmEndgameReveal,
+  onOpenEndgameAnalytics,
 }) => {
   const boardMediaRef = useRef<HTMLDivElement>(null)
   const boardStageRef = useRef<HTMLDivElement>(null)
@@ -719,6 +722,7 @@ const ImageBoard: React.FC<ImageBoardProps> = ({
         desertAmbush={desertAmbush}
         onRevealEndgameIntrigue={onRevealEndgameIntrigue}
         onConfirmEndgameReveal={onConfirmEndgameReveal}
+        onOpenEndgameAnalytics={onOpenEndgameAnalytics}
         troopDeploy={troopDeploy}
         dreadnoughtDeploy={dreadnoughtDeploy}
         specimenDeploy={specimenDeploy}

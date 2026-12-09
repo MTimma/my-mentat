@@ -514,6 +514,10 @@ const TurnGainsDisplay: React.FC<TurnGainsDisplayProps> = ({
             <span className="turn-gain-recall-label">RECALL</span>
             <span className="turn-gain-recall-space">{gain.name}</span>
           </span>
+        ) : rewardType === RewardType.PLACEMENT ? (
+          <span className="turn-gain-placement" title={displayName}>
+            {gain.name}
+          </span>
         ) : rewardType === RewardType.PERSUASION ? (
           <span className="gain-persuasion-badge" title={displayName} aria-hidden="true">
             <span className="gain-persuasion-diamond" />

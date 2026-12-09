@@ -147,6 +147,7 @@ import { isSoleTrashThisCardReward } from '../../utils/pendingRewardAutoApply'
 import { conflictInfluenceGainName, influenceGainName } from '../../utils/influenceDisplay'
 import { encodeEffectCardGainName } from '../../utils/turnGainsDisplay'
 import { getLivePlayerTurnNumber } from '../../utils/turnHistoryDisplay'
+import { buildEndgameStandings } from '../../utils/endgameStandings'
 import {
   applyDistinctChoiceExclusion,
   applyDistinctFactionExclusion,
@@ -809,15 +810,59 @@ function snapshotEndgameForHistory(
   })
 }
 
+function ordinalPlaceLabel(rank: number): string {
+  if (rank === 1) return '1st place'
+  if (rank === 2) return '2nd place'
+  if (rank === 3) return '3rd place'
+  return `${rank}th place`
+}
+
+/** One placement gain per leader, shown in the final-standings row's gains section. */
+function buildFinalStandingsGains(state: GameState): Gain[] {
+  return buildEndgameStandings(state).map(({ player, rank }) => ({
+    playerId: player.id,
+    source: GainSource.FINAL_STANDINGS,
+    sourceId: rank,
+    round: state.currentRound,
+    name: ordinalPlaceLabel(rank),
+    amount: 1,
+    type: RewardType.PLACEMENT,
+  }))
+}
+
+/**
+ * Snapshot the final standings as the single end-of-game history row.
+ *
+ * The endgame row is folded into this one: the play area and revealed intrigue
+ * are cleared so the row shows only the final resources and placements, not the
+ * cards that were played while resolving the endgame.
+ */
+export function snapshotFinalStandingsForHistory(state: GameState): GameState {
+  return deepCopyGameState({
+    ...state,
+    historyEntryKind: 'final-standings',
+    gains: buildFinalStandingsGains(state),
+    players: state.players.map(player => ({ ...player, playArea: [] })),
+    endgameRevealedIntrigue: {},
+    currTurn: null,
+    selectedCard: null,
+    selectedCardDeckIndex: null,
+    pendingRewards: [],
+    history: [],
+  })
+}
+
 function completeEndgamePhase(state: GameState): GameState {
   const gainsForHistory = dedupeGains(state.gains ?? [])
   const winners = resolveEndgameWinners(state)
+  const resolvedState = { ...state, endgameWinners: winners }
   const endgameSnapshot = snapshotEndgameForHistory(
     state,
     gainsForHistory,
     state.endgameRevealedIntrigue ?? {},
     winners
   )
+  const finalStandingsSnapshot = snapshotFinalStandingsForHistory(resolvedState)
   return {
     ...state,
     endgameWinners: winners,
@@ -825,7 +870,7 @@ function completeEndgamePhase(state: GameState): GameState {
     endgameDonePlayers: new Set(state.players.map(p => p.id)),
     canEndTurn: false,
     currTurn: null,
-    history: [...state.history, endgameSnapshot],
+    history: [...state.history, endgameSnapshot, finalStandingsSnapshot],
   }
 }
 

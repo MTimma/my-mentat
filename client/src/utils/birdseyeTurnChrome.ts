@@ -9,6 +9,7 @@ import {
   isCombatHistoryEntry,
   isConflictRewardsHistoryEntry,
   isEndgameHistoryEntry,
+  isFinalStandingsHistoryEntry,
 } from './turnGainsDisplay'
 
 function pushGain(byPlayer: Record<number, Gain[]>, gain: Gain): void {
@@ -34,6 +35,7 @@ export function buildBirdseyeGainsByPlayer(turn: GameState): Record<number, Gain
     isCombatHistoryEntry(turn) ||
     isConflictRewardsHistoryEntry(turn) ||
     isEndgameHistoryEntry(turn) ||
+    isFinalStandingsHistoryEntry(turn) ||
     turn.phase === GamePhase.COMBAT_REWARDS
   ) {
     const byPlayer: Record<number, Gain[]> = {}

@@ -2663,6 +2663,13 @@ button.birdseye-turn-history__cell {
   opacity: 0.55;
 }
 
+/* Analytics button under the final-standings banner. */
+.birdseye-turn-history__final-actions {
+  display: flex;
+  justify-content: flex-end;
+  padding: 0.25rem 0.4rem;
+}
+
 .birdseye-turn-history__played,
 .birdseye-turn-history__action {
   display: block;

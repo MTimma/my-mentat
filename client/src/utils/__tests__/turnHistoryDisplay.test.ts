@@ -35,6 +35,18 @@ describe('turnHistoryDisplay', () => {
     expect(isMetaHistoryEntry(row({ phase: GamePhase.PLAYER_TURNS }))).toBe(false)
   })
 
+  it('labels a resolved endgame as final standing instead of a live turn', () => {
+    const turns: GameState[] = [
+      row({ historyEntryKind: 'setup', currentRound: 1 }),
+      row({ historyEntryKind: 'endgame', endgameWinners: [0] }),
+      row({ historyEntryKind: 'final-standings' }),
+    ]
+    const live = row({ phase: GamePhase.END_GAME, endgameWinners: [0] })
+    expect(getHistoryRowLabel(turns, turns.length, live)).toBe('final standing')
+    expect(getHistoryRowLabel(turns, 2)).toBe('final standing')
+    expect(isMetaHistoryEntry(row({ historyEntryKind: 'final-standings' }))).toBe(true)
+  })
+
   it('numbers player turns excluding meta rows', () => {
     const turns: GameState[] = [
       row({ historyEntryKind: 'setup', currentRound: 1 }),

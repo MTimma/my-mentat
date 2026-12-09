@@ -404,6 +404,22 @@
   white-space: nowrap;
 }
 
+/* Final-standings placement badge (1st/2nd/3rd/4th place). */
+.turn-gain-placement {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 999px;
+  border: 1px solid var(--chrome-border-accent-strong);
+  background: var(--chrome-accent-muted);
+  color: var(--chrome-text-strong);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
 .turn-gain-source-title {
   font-size: 0.68rem;
   font-weight: 600;

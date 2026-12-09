@@ -282,10 +282,16 @@ export function isEndgameHistoryEntry(turn: GameState): boolean {
   return turn.historyEntryKind === 'endgame'
 }
 
+/** Final standings row appended after the endgame row. */
+export function isFinalStandingsHistoryEntry(turn: GameState): boolean {
+  return turn.historyEntryKind === 'final-standings'
+}
+
 const COMBAT_PLACEMENT_RANK: Record<string, number> = {
   '1st place': 1,
   '2nd place': 2,
   '3rd place': 3,
+  '4th place': 4,
 }
 
 /** Leader-strip title: "1st" / "2nd" / "3rd". Null hides an intrigue-card title. */
@@ -341,6 +347,7 @@ export function getGainsForHistoryRow(turn: GameState): Gain[] {
   if (
     isConflictRewardsHistoryEntry(turn) ||
     isEndgameHistoryEntry(turn) ||
+    isFinalStandingsHistoryEntry(turn) ||
     (isCombatHistoryEntry(turn) && (turn.gains ?? []).length > 0)
   ) {
     return turn.gains ?? []
@@ -952,6 +959,7 @@ export function aggregateResourceGains(gains: Gain[]): AggregatedResourceGain[] 
     const isCardLike = gain.type === RewardType.CARD || isTrashOrDiscard
     const isTechTile = gain.type === RewardType.TECH
     const isAgentRecall = gain.type === RewardType.RECALL
+    const isPlacement = gain.type === RewardType.PLACEMENT
     const trashedCardId = isTrashOrDiscard ? trashedCardIdFromGain(gain) : undefined
     const cardIdForAggregate = isTrashOrDiscard
       ? trashedCardId
@@ -972,7 +980,7 @@ export function aggregateResourceGains(gains: Gain[]): AggregatedResourceGain[] 
       aggregated.set(key, {
         type: gain.type,
         amount: gain.amount,
-        name: isCardLike || isTechTile || isAgentRecall ? gain.name : undefined,
+        name: isCardLike || isTechTile || isAgentRecall || isPlacement ? gain.name : undefined,
         cardId: cardIdForAggregate,
       })
     }

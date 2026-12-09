@@ -70,6 +70,18 @@ describe('endgameHistoryDisplay', () => {
     expect(shouldHideLiveHistoryEntry(turns, current)).toBe(true)
   })
 
+  it('hides the live row once the endgame resolves even if the tail is not an endgame row', () => {
+    const current = {
+      ...getFreshDefaultGameState(),
+      phase: GamePhase.END_GAME,
+      endgameWinners: [0],
+    }
+    const turns = [
+      { ...getFreshDefaultGameState(), historyEntryKind: 'final-standings' as const },
+    ]
+    expect(shouldHideLiveHistoryEntry(turns, current)).toBe(true)
+  })
+
   it('hides the live turn for view-only in-progress games, not finished games', () => {
     const inProgress = getFreshDefaultGameState()
     const finished = {

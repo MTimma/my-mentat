@@ -355,6 +355,8 @@ export interface CombatAreaClusterProps {
   onRevealEndgameIntrigue?: (playerId: number) => void
   /** Endgame: confirm a player's reveal (resolves once every leader confirms). */
   onConfirmEndgameReveal?: (playerId: number) => void
+  /** Endgame: open the analytics panel (covers the right side). */
+  onOpenEndgameAnalytics?: () => void
 }
 
 const CombatAreaCluster: React.FC<CombatAreaClusterProps> = ({
@@ -391,6 +393,7 @@ const CombatAreaCluster: React.FC<CombatAreaClusterProps> = ({
   desertAmbush,
   onRevealEndgameIntrigue,
   onConfirmEndgameReveal,
+  onOpenEndgameAnalytics,
 }) => {
   const [detailPlayerId, setDetailPlayerId] = useState<number | null>(null)
   const [internalPlayAreaLayout, setInternalPlayAreaLayout] = useState<DesktopPlayAreaLayout>(
@@ -772,7 +775,11 @@ const CombatAreaCluster: React.FC<CombatAreaClusterProps> = ({
             </div>
           ) : null}
           {playAreaHorizontal ? (
-            <BirdseyeTurnHistoryGrid playerIds={linearPlayerIds} players={players} />
+            <BirdseyeTurnHistoryGrid
+              playerIds={linearPlayerIds}
+              players={players}
+              onOpenEndgameAnalytics={onOpenEndgameAnalytics}
+            />
           ) : null}
           <div
             className={[

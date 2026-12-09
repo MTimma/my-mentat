@@ -5,6 +5,7 @@ import {
   applyRecordedAction,
   deepCopyGameState,
   snapshotEndgameForHistory,
+  snapshotFinalStandingsForHistory,
   snapshotStateForHistory,
   type GameAction,
 } from '../components/GameContext/GameContext'
@@ -129,20 +130,25 @@ function appendCombatSnapshotToHistory(
   return upsertCombatHistoryEntry(history, snapshot)
 }
 
-/** Append or replace the single endgame history row once the endgame is resolved. */
+/** Append or replace the endgame + final-standings rows once the endgame is resolved. */
 export function upsertEndgameHistoryRow(history: GameState[], state: GameState): GameState[] {
   if (!state.endgameWinners) return history
-  const snapshot = snapshotEndgameForHistory(
+  const endgameSnapshot = snapshotEndgameForHistory(
     state,
     state.gains ?? [],
     state.endgameRevealedIntrigue ?? {},
     state.endgameWinners
   )
-  const last = history[history.length - 1]
-  if (last && last.historyEntryKind === 'endgame') {
-    return [...history.slice(0, -1), snapshot]
+  const finalStandingsSnapshot = snapshotFinalStandingsForHistory(state)
+  let next = history
+  while (
+    next.length > 0 &&
+    (next[next.length - 1].historyEntryKind === 'endgame' ||
+      next[next.length - 1].historyEntryKind === 'final-standings')
+  ) {
+    next = next.slice(0, -1)
   }
-  return [...history, snapshot]
+  return [...next, endgameSnapshot, finalStandingsSnapshot]
 }
 
 /** Replay events and produce the history rows the UI/time-travel expect. */
@@ -207,6 +213,7 @@ export function buildHistoryFromEvents(setup: SetupBlock, events: EventEntry[]):
         history = upsertEndgameHistoryRow(history, state)
         break
       }
+      case 'REVEAL_ENDGAME_INTRIGUE':
       case 'REVEAL_ENDGAME_INTRIGUE_CARD': {
         // Auto-finalize can resolve the endgame without a separate FINALIZE_ENDGAME event.
         history = upsertEndgameHistoryRow(history, state)
@@ -223,6 +230,12 @@ export function buildHistoryFromEvents(setup: SetupBlock, events: EventEntry[]):
       default:
         break
     }
+  }
+
+  // The endgame can auto-finalize without a recorded action (e.g. no intrigue to
+  // reveal), so ensure the endgame + final-standings rows exist in the rebuilt log.
+  if (state.endgameWinners) {
+    history = upsertEndgameHistoryRow(history, state)
   }
 
   return history
@@ -294,6 +307,7 @@ export function historyIndexToEventIndex(
       }
       case 'RESOLVE_ENDGAME':
       case 'FINALIZE_ENDGAME':
+      case 'REVEAL_ENDGAME_INTRIGUE':
       case 'REVEAL_ENDGAME_INTRIGUE_CARD': {
         history = upsertEndgameHistoryRow(history, state)
         break
@@ -304,7 +318,7 @@ export function historyIndexToEventIndex(
     if (historyIndex === 0 && index0Replaced) {
       return eventIndex
     }
-    if (history.length > beforeLen && history.length - 1 === historyIndex) {
+    if (history.length > beforeLen && historyIndex >= beforeLen && historyIndex < history.length) {
       return eventIndex
     }
   }

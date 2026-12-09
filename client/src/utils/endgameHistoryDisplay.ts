@@ -91,14 +91,13 @@ export function clampHistoryViewIndex(
 }
 
 export function shouldHideLiveHistoryEntry(
-  turns: GameState[],
+  _turns: GameState[],
   currentGameState: GameState
 ): boolean {
-  if (!isEndgameResolved(currentGameState)) return false
-  const last = turns[turns.length - 1]
-  if (!last || !isEndgameHistoryEntry(last)) return false
-  const merged = mergeEndgameHistoryRow(last, currentGameState, true)
-  return hasEndgameRowContent(merged)
+  // Once the endgame resolves there is no live turn to show. The endgame and
+  // final-standings rows are appended by the reducer / event rebuild, so the
+  // live pseudo-entry must never trail them (it used to reappear as "Turn N").
+  return isEndgameResolved(currentGameState)
 }
 
 export function isLiveEndgameEntry(currentGameState: GameState): boolean {
