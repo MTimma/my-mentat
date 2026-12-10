@@ -42,15 +42,63 @@ function cellAriaLabel(parts: { played?: string; action: string }, player: Playe
   return `${who}: ${parts.action}`
 }
 
+const ExpandHistoryIcon = () => (
+  <svg className="turn-history-action-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    <path
+      d="M7 7l5 5 5-5"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M7 13l5 5 5-5"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+)
+
+const CollapseHistoryIcon = () => (
+  <svg className="turn-history-action-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    <path
+      d="M7 17l5-5 5 5"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M7 11l5-5 5 5"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+)
+
 export function BirdseyeTurnHistoryGrid({
   playerIds,
   players,
   onOpenEndgameAnalytics,
+  expanded = false,
+  onToggleExpanded,
 }: {
   playerIds: number[]
   players: Player[]
   /** Open the endgame analytics panel (covers the right side). */
   onOpenEndgameAnalytics?: () => void
+  /** When true, the log fills the whole play stage over the gains/leader lanes. */
+  expanded?: boolean
+  /** Toggle the full-height log (button only; the resize handle never expands it). */
+  onToggleExpanded?: () => void
 }) {
   const { gameState } = useGame()
   const { viewingTurnIndex, isViewingHistory, goToTurn, returnToCurrent, hideLiveTurn } = useTimeTravel()
@@ -101,20 +149,18 @@ export function BirdseyeTurnHistoryGrid({
     )
     const topPad = Math.max(pad, stickyBanner?.getBoundingClientRect().height ?? 0)
 
-    // Only pull a round header up when it is still below the fold. Never snap
-    // back to the round start — that hides later combat intrigue / pass rows.
-    const scrollRect = scrollEl.getBoundingClientRect()
-    const deltaToRound = roundEl.getBoundingClientRect().top - scrollRect.top
-    if (deltaToRound > pad) scrollEl.scrollTop += deltaToRound
-
+    // Only scroll when the active cell is clipped. If it is already fully
+    // visible, leave the scroll position alone so clicking a lower cell does
+    // not yank the log upward. Never snap to the round start — that hides
+    // later combat intrigue / pass rows.
     const cellEl = activeCellRef.current
     if (!cellEl) return
-    const nextScrollRect = scrollEl.getBoundingClientRect()
+    const scrollRect = scrollEl.getBoundingClientRect()
     const cellRect = cellEl.getBoundingClientRect()
-    if (cellRect.bottom > nextScrollRect.bottom - pad) {
-      scrollEl.scrollTop += cellRect.bottom - nextScrollRect.bottom + pad
-    } else if (cellRect.top < nextScrollRect.top + topPad) {
-      scrollEl.scrollTop += cellRect.top - nextScrollRect.top - topPad
+    if (cellRect.bottom > scrollRect.bottom - pad) {
+      scrollEl.scrollTop += cellRect.bottom - scrollRect.bottom + pad
+    } else if (cellRect.top < scrollRect.top + topPad) {
+      scrollEl.scrollTop += cellRect.top - scrollRect.top - topPad
     }
   }, [viewingKey, activeRoundKey, roundGroups.length, historyRowCount])
 
@@ -236,6 +282,25 @@ export function BirdseyeTurnHistoryGrid({
           currentLabel={inSandboxSetup ? undefined : turnLabel}
         />
         <div className="birdseye-turn-history__header-actions">
+          {onToggleExpanded ? (
+            <button
+              type="button"
+              className={[
+                'turn-history-icon-btn',
+                'turn-history-icon-btn--details',
+                'birdseye-turn-history__expand',
+                expanded ? 'birdseye-turn-history__expand--active' : '',
+              ]
+                .filter(Boolean)
+                .join(' ')}
+              onClick={onToggleExpanded}
+              title={expanded ? 'Collapse turn history' : 'Expand turn history'}
+              aria-label={expanded ? 'Collapse turn history' : 'Expand turn history'}
+              aria-pressed={expanded}
+            >
+              {expanded ? <CollapseHistoryIcon /> : <ExpandHistoryIcon />}
+            </button>
+          ) : null}
           {undo ? (
             <TurnHistoryUndoButton
               className="birdseye-turn-history__undo"
@@ -346,7 +411,7 @@ export function BirdseyeTurnHistoryGrid({
                         : { action: cell.isLive ? 'Current' : '—' }
                       // The live cell is the turn currently being edited.
                       const isEditingCell = cell.isLive && Boolean(redo?.editing)
-                      const displayParts = isEditingCell ? { action: 'edit in progress' } : parts
+                      const displayParts = isEditingCell ? { action: 'edit' } : parts
                       const player = playerById.get(cell.playerId)
                       const isViewing = cell.isLive
                         ? !isViewingHistory
@@ -385,7 +450,6 @@ export function BirdseyeTurnHistoryGrid({
                             onClick={() => handleCellClick(cell)}
                             aria-current={isViewing ? 'step' : undefined}
                             aria-label={cellAriaLabel(displayParts, player)}
-                            title={cellAriaLabel(displayParts, player)}
                             ref={isViewing ? activeCellRef : undefined}
                           >
                             {displayParts.played ? (

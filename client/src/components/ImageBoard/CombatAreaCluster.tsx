@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState, type RefObject } from 'react'
+import React, { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import { CustomEffect, GamePhase, GameState, TurnType, type Gain, type Player } from '../../types/GameTypes'
 import {
   getActiveIntrigueCardsForTurnView,
@@ -30,6 +30,8 @@ import {
 import type { DesertAmbushRetreatActions } from './CombatRankStrip'
 import CombatDeployDock, { isCombatDeployDockVisible } from './CombatDeployDock'
 import { BirdseyeTurnHistoryGrid } from './BirdseyeTurnHistoryGrid'
+import { ResizeHandle } from './ResizeHandle'
+import { useDragResizeArea } from './useDragResizeArea'
 import './CombatSeatTurnChrome.css'
 
 type ResourceDef = {
@@ -111,13 +113,26 @@ function renderResourceCell(resource: ResourceDef, player: Player) {
 function ResourceGrid({
   player,
   riseOfIx,
+  dragProps,
+  dragging,
 }: {
   player: Player
   riseOfIx: boolean
+  dragProps?: React.HTMLAttributes<HTMLDivElement>
+  dragging?: boolean
 }) {
   const cells = useMemo(() => resourceCellsFor(riseOfIx), [riseOfIx])
   return (
-    <div className="combat-area-cluster__resources-panel">
+    <div
+      className={[
+        'combat-area-cluster__resources-panel',
+        dragProps ? 'birdseye-drag-surface' : '',
+        dragging ? 'birdseye-drag-surface--active' : '',
+      ]
+        .filter(Boolean)
+        .join(' ')}
+      {...dragProps}
+    >
       <div
         className={[
           'combat-area-cluster__resources',
@@ -229,7 +244,6 @@ function PlayerQuadrant({
         .filter(Boolean)
         .join(' ')}
       data-player-id={player.id}
-      title={`${playerLabel}${firstPlayerSuffix}${mentatSuffix}${atomicsSuffix}: ${actionLabel}`}
       aria-label={`${playerLabel}${firstPlayerSuffix}${mentatSuffix}${atomicsSuffix}. ${actionLabel}.`}
       onClick={onSelect}
     >
@@ -296,6 +310,49 @@ export function readDesktopPlayAreaLayout(): DesktopPlayAreaLayout {
   } catch {
     return 'vertical'
   }
+}
+
+/**
+ * User-dragged heights (px) for the desktop birdseye lanes. Missing keys fall
+ * back to the CSS defaults, so a fresh install keeps the responsive clamp().
+ */
+export interface BirdseyeRowSizes {
+  /** Gains strip above the leader portraits. */
+  gains?: number
+  /** Turn-history log above the seats. */
+  history?: number
+}
+
+// localStorage persistence disabled for now.
+// const BIRDSEYE_ROW_SIZES_KEY = 'myMentat.birdseyeRowSizes.v2'
+// const BIRDSEYE_ROW_SIZES_LEGACY_KEY = 'myMentat.birdseyeRowSizes'
+//
+// const BIRDSEYE_ROW_SIZE_KEYS = ['gains', 'history'] as const
+
+function readBirdseyeRowSizes(): BirdseyeRowSizes {
+  // localStorage persistence disabled for now.
+  /*
+  try {
+    const current = localStorage.getItem(BIRDSEYE_ROW_SIZES_KEY)
+    const raw = current ?? localStorage.getItem(BIRDSEYE_ROW_SIZES_LEGACY_KEY)
+    if (!raw) return {}
+    const parsed = JSON.parse(raw) as Record<string, unknown> | null
+    const sizes: BirdseyeRowSizes = {}
+    for (const key of BIRDSEYE_ROW_SIZE_KEYS) {
+      // Legacy saves predate the 87px history default; drop the stale history
+      // height so the new default applies, but keep the gains height.
+      if (!current && key === 'history') continue
+      const value = parsed?.[key]
+      if (typeof value === 'number' && Number.isFinite(value) && value > 0) {
+        sizes[key] = value
+      }
+    }
+    return sizes
+  } catch {
+    return {}
+  }
+  */
+  return {}
 }
 
 export interface TestOfHumanitySeatPrompt {
@@ -406,6 +463,9 @@ const CombatAreaCluster: React.FC<CombatAreaClusterProps> = ({
   }
   const playerById = new Map(players.map(p => [p.id, p]))
   const detailPlayer = detailPlayerId == null ? null : playerById.get(detailPlayerId) ?? null
+  const toggleDetailPlayer = (playerId: number) => {
+    setDetailPlayerId(current => (current === playerId ? null : playerId))
+  }
   const isRow = layout === 'row'
   const isColumn = layout === 'column'
   const isLinear = isRow || isColumn
@@ -420,6 +480,65 @@ const CombatAreaCluster: React.FC<CombatAreaClusterProps> = ({
   const pendingIntrigueIds = playAreaIntrigueIdsWithPendingEffectChoice(gameState, {
     isHistoryView: birdseyeIsHistoryView,
   })
+
+  const clusterRef = useRef<HTMLDivElement>(null)
+  const stackRef = useRef<HTMLDivElement>(null)
+  const [rowSizes, setRowSizes] = useState<BirdseyeRowSizes>(readBirdseyeRowSizes)
+  /** Expand button: the log fills the whole stage over the gains/leader lanes. */
+  const [historyExpanded, setHistoryExpanded] = useState(false)
+
+  // localStorage persistence disabled for now.
+  // useEffect(() => {
+  //   if (!playAreaHorizontal) return
+  //   try {
+  //     localStorage.setItem(BIRDSEYE_ROW_SIZES_KEY, JSON.stringify(rowSizes))
+  //   } catch {
+  //     /* ignore quota / private mode */
+  //   }
+  // }, [rowSizes, playAreaHorizontal])
+
+  /** Resolved px height of the gains row (leader + play area follow it). */
+  const readGainsHeight = useCallback(() => {
+    const el = clusterRef.current
+    if (!el) return 0
+    const rows = getComputedStyle(el).gridTemplateRows.split(' ').map(parseFloat)
+    return Number.isFinite(rows[0]) ? rows[0] : 0
+  }, [])
+
+  const readHistoryHeight = useCallback(
+    () =>
+      stackRef.current
+        ?.querySelector<HTMLElement>('.birdseye-turn-history')
+        ?.getBoundingClientRect().height ?? 0,
+    []
+  )
+
+  const setRowSize = useCallback((key: keyof BirdseyeRowSizes, next: number) => {
+    setRowSizes(prev => ({ ...prev, [key]: next }))
+  }, [])
+
+  const gainsDrag = useDragResizeArea({
+    getSize: readGainsHeight,
+    onResize: next => setRowSize('gains', next),
+    min: 40,
+    max: 600,
+  })
+
+  const clusterStyle = useMemo(
+    () =>
+      rowSizes.gains == null
+        ? undefined
+        : ({ '--birdseye-gains-slot-height': `${rowSizes.gains}px` } as React.CSSProperties),
+    [rowSizes.gains]
+  )
+
+  const stackStyle = useMemo(
+    () =>
+      rowSizes.history == null
+        ? undefined
+        : ({ '--birdseye-turn-history-height': `${rowSizes.history}px` } as React.CSSProperties),
+    [rowSizes.history]
+  )
 
   useEffect(() => {
     if (detailPlayerId == null) return
@@ -530,7 +649,7 @@ const CombatAreaCluster: React.FC<CombatAreaClusterProps> = ({
         riseOfIx={riseOfIx}
         showFamilyAtomics={showFamilyAtomics}
         onSelect={() =>
-          onPlayerSelect ? onPlayerSelect(player) : setDetailPlayerId(player.id)
+          onPlayerSelect ? onPlayerSelect(player) : toggleDetailPlayer(player.id)
         }
       />
     )
@@ -576,7 +695,7 @@ const CombatAreaCluster: React.FC<CombatAreaClusterProps> = ({
                 showFamilyAtomics={showFamilyAtomics}
                 showResources={false}
                 onSelect={() =>
-                  onPlayerSelect ? onPlayerSelect(player) : setDetailPlayerId(player.id)
+                  onPlayerSelect ? onPlayerSelect(player) : toggleDetailPlayer(player.id)
                 }
               />
             </div>
@@ -643,7 +762,16 @@ const CombatAreaCluster: React.FC<CombatAreaClusterProps> = ({
                 onEditDeployment={isActive ? onEditDeployment : undefined}
               />
             </div>
-            <div className="combat-area-cluster__seat-leader-stack">
+            <div
+              className={[
+                'combat-area-cluster__seat-leader-stack',
+                playAreaHorizontal ? 'birdseye-drag-surface' : '',
+                playAreaHorizontal && gainsDrag.dragging ? 'birdseye-drag-surface--active' : '',
+              ]
+                .filter(Boolean)
+                .join(' ')}
+              {...(playAreaHorizontal ? gainsDrag.dragProps : {})}
+            >
               <div className="combat-area-cluster__seat-leader">
                 <div className="combat-area-cluster__seat-chrome">
                   <PlayerQuadrant
@@ -655,7 +783,7 @@ const CombatAreaCluster: React.FC<CombatAreaClusterProps> = ({
                     showFamilyAtomics={showFamilyAtomics}
                     showResources={false}
                     onSelect={() =>
-                      onPlayerSelect ? onPlayerSelect(player) : setDetailPlayerId(player.id)
+                      onPlayerSelect ? onPlayerSelect(player) : toggleDetailPlayer(player.id)
                     }
                   />
                 </div>
@@ -663,7 +791,12 @@ const CombatAreaCluster: React.FC<CombatAreaClusterProps> = ({
             </div>
           </div>
           <div className="combat-area-cluster__seat-meta">
-            <ResourceGrid player={player} riseOfIx={riseOfIx} />
+            <ResourceGrid
+              player={player}
+              riseOfIx={riseOfIx}
+              dragProps={playAreaHorizontal ? gainsDrag.dragProps : undefined}
+              dragging={playAreaHorizontal && gainsDrag.dragging}
+            />
             <BirdseyeSeatPlayArea
               cards={seatPlayAreaCards}
               isActive={isActive}
@@ -737,14 +870,18 @@ const CombatAreaCluster: React.FC<CombatAreaClusterProps> = ({
         data-marker={dataMarker}
       >
         <div
+          ref={stackRef}
           className={[
             'combat-area-cluster-stack',
             isRow ? 'combat-area-cluster-stack--row' : '',
             isColumn ? 'combat-area-cluster-stack--column' : '',
             playAreaHorizontal ? 'combat-area-cluster-stack--play-horizontal' : '',
+            rowSizes.history != null ? 'birdseye-turn-history-resized' : '',
+            historyExpanded ? 'birdseye-turn-history-expanded' : '',
           ]
             .filter(Boolean)
             .join(' ')}
+          style={stackStyle}
         >
           {isRow && birdseyeEnabled ? (
             <div
@@ -775,13 +912,27 @@ const CombatAreaCluster: React.FC<CombatAreaClusterProps> = ({
             </div>
           ) : null}
           {playAreaHorizontal ? (
-            <BirdseyeTurnHistoryGrid
-              playerIds={linearPlayerIds}
-              players={players}
-              onOpenEndgameAnalytics={onOpenEndgameAnalytics}
-            />
+            <>
+              <BirdseyeTurnHistoryGrid
+                playerIds={linearPlayerIds}
+                players={players}
+                onOpenEndgameAnalytics={onOpenEndgameAnalytics}
+                expanded={historyExpanded}
+                onToggleExpanded={() => setHistoryExpanded(value => !value)}
+              />
+              <ResizeHandle
+                className="birdseye-resize-handle birdseye-resize-handle--history"
+                label="Resize turn history"
+                getSize={readHistoryHeight}
+                onResize={next => setRowSize('history', next)}
+                min={48}
+                max={800}
+              />
+            </>
           ) : null}
           <div
+            ref={clusterRef}
+            style={clusterStyle}
             className={[
               'combat-area-cluster',
               'combat-area-cluster--with-status-inline',

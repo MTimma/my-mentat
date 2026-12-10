@@ -137,7 +137,7 @@ describe('Leader gains leftover layout', () => {
     expect(cluster).toContain('combat-area-cluster__seat-leader')
     expect(cluster).toContain('combat-area-cluster__seat-meta')
     const desktopIdx = cluster.indexOf('/* desktop6 */')
-    const desktopBlock = cluster.slice(desktopIdx, desktopIdx + 2500)
+    const desktopBlock = cluster.slice(desktopIdx, desktopIdx + 4000)
     expect(desktopBlock).toContain('showResources={false}')
     expect(desktopBlock).toContain('ResourceGrid')
     expect(desktopBlock).toContain('showSourceTitles')
@@ -173,10 +173,10 @@ describe('Leader gains leftover layout', () => {
       /\.combat-area-cluster-stack--play-horizontal \.combat-area-cluster--column \.combat-area-cluster__quadrant \{[\s\S]*?padding:\s*0/
     )
     expect(seatChromeCss).toMatch(
-      /\.combat-area-cluster-stack--play-horizontal > \.birdseye-turn-history \{[\s\S]*?height:\s*auto/
+      /\.combat-area-cluster-stack--play-horizontal > \.birdseye-turn-history \{[\s\S]*?height:\s*var\(--birdseye-turn-history-height, auto\)/
     )
     expect(seatChromeCss).toMatch(
-      /\.combat-area-cluster-stack--play-horizontal > \.birdseye-turn-history \{[\s\S]*?max-height:\s*min\(15\.1rem, 50%\)/
+      /\.combat-area-cluster-stack--play-horizontal > \.birdseye-turn-history \{[\s\S]*?max-height:\s*var\(--birdseye-turn-history-height, min\(15\.1rem, 50%\)\)/
     )
     expect(seatChromeCss).toMatch(
       /\.birdseye-turn-history__scroll \{[\s\S]*?scroll-snap-type:\s*y proximity/
@@ -185,7 +185,10 @@ describe('Leader gains leftover layout', () => {
       /\.birdseye-turn-history__round \{[\s\S]*?scroll-snap-align:\s*start/
     )
     expect(seatChromeCss).not.toMatch(/scroll-snap-stop:\s*always/)
-    expect(historyGridTsx).toContain('if (deltaToRound > pad)')
+    // Clicking a fully visible cell must not scroll; only clipped cells are brought into view.
+    expect(historyGridTsx).not.toContain('deltaToRound')
+    expect(historyGridTsx).toContain('if (cellRect.bottom > scrollRect.bottom - pad)')
+    expect(historyGridTsx).toContain('else if (cellRect.top < scrollRect.top + topPad)')
     expect(historyGridTsx).toContain('birdseye-turn-history__round--current')
     expect(historyGridTsx).toContain('TurnHistoryNav')
     expect(historyGridTsx).toContain('currentLabel={inSandboxSetup ? undefined : turnLabel}')
@@ -211,6 +214,46 @@ describe('Leader gains leftover layout', () => {
     expect(seatChromeCss).not.toContain('combat-area-cluster--gains-up')
     expect(cluster).not.toContain('Leaders top')
     expect(cluster).not.toContain('Leaders bottom')
+  })
+
+  it('adds a draggable resize line between the turn history and the gains lanes', () => {
+    const historyIdx = cluster.indexOf('<BirdseyeTurnHistoryGrid')
+    const handleIdx = cluster.indexOf('<ResizeHandle')
+    const clusterIdx = cluster.indexOf('ref={clusterRef}')
+    expect(historyIdx).toBeGreaterThan(-1)
+    expect(handleIdx).toBeGreaterThan(historyIdx)
+    expect(clusterIdx).toBeGreaterThan(handleIdx)
+    expect(cluster).toContain('label="Resize turn history"')
+    expect(cluster).toContain("setRowSize('history', next)")
+    expect(cluster).toContain('birdseye-resize-handle--history')
+    expect(seatChromeCss).toMatch(
+      /\.resize-handle\.birdseye-resize-handle--history \{[\s\S]*?pointer-events:\s*auto/
+    )
+    expect(seatChromeCss).toMatch(
+      /\.birdseye-resize-handle--history::after \{[\s\S]*?height:\s*2px/
+    )
+    expect(seatChromeCss).toMatch(
+      /\.birdseye-resize-handle--history::before \{[\s\S]*?border-radius:\s*999px/
+    )
+  })
+
+  it('expands the turn history over the gains lanes from a header button', () => {
+    expect(historyGridTsx).toContain('onToggleExpanded')
+    expect(historyGridTsx).toContain('expanded ? <CollapseHistoryIcon /> : <ExpandHistoryIcon />')
+    expect(historyGridTsx).toContain('aria-pressed={expanded}')
+    expect(cluster).toContain('const [historyExpanded, setHistoryExpanded] = useState(false)')
+    expect(cluster).toContain('expanded={historyExpanded}')
+    expect(cluster).toContain('onToggleExpanded={() => setHistoryExpanded(value => !value)}')
+    expect(cluster).toContain("historyExpanded ? 'birdseye-turn-history-expanded' : ''")
+    expect(seatChromeCss).toMatch(
+      /\.combat-area-cluster-stack--play-horizontal\.birdseye-turn-history-expanded\s+> \.birdseye-turn-history \{[\s\S]*?flex:\s*1 1 auto/
+    )
+    expect(seatChromeCss).toMatch(
+      /\.combat-area-cluster-stack--play-horizontal\.birdseye-turn-history-expanded\s+> \.resize-handle \{[\s\S]*?display:\s*none/
+    )
+    expect(seatChromeCss).toMatch(
+      /\.combat-area-cluster-stack--play-horizontal\.birdseye-turn-history-expanded\s+> \.combat-area-cluster \{[\s\S]*?display:\s*none/
+    )
   })
 
   it('washes each leader swimlane with a hinted player color', () => {

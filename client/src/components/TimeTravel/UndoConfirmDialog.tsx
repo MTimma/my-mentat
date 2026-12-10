@@ -75,7 +75,7 @@ const UndoConfirmDialog: React.FC<UndoConfirmDialogProps> = ({
           <p className="undo-main-warning">
             {isSandboxEditUndo
               ? 'Clear all turns and return to the setup'
-              : `Revert to the start of ${undoFromLabel}`}
+              : `Clear to the start of ${undoFromLabel}`}
           </p>
           <p className="undo-main-warning">
             Are you sure?

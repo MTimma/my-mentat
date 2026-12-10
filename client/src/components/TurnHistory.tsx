@@ -1274,7 +1274,7 @@ const TurnHistory: React.FC<TurnHistoryProps> = ({
             title: liveIsConflictRewards
               ? getConflictRewardsHistoryLabel()
               : redo?.editing && getTurnActionLabel(currentGameState) === '—'
-                ? 'edit in progress'
+                ? 'rewriting'
                 : getTurnActionLabel(currentGameState),
             gains: liveGains,
             gainsForDisplay: liveGainsForDisplay,

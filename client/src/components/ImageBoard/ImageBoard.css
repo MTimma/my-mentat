@@ -1696,6 +1696,13 @@ button.image-board__conflict-panel--sandbox.image-board__conflict-discard--fille
   container-name: desktop-leader-resources;
 }
 
+/* The resources lane doubles as a drag surface for the gains row. */
+.combat-area-cluster--column
+  .combat-area-cluster__seat-meta
+  .combat-area-cluster__resources-panel.birdseye-drag-surface {
+  pointer-events: auto;
+}
+
 .combat-area-cluster--column .combat-area-cluster__resources {
   gap: 0;
 }

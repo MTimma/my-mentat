@@ -1,0 +1,34 @@
+.resize-handle {
+  position: relative;
+  flex: 0 0 auto;
+  z-index: 30;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  outline: none;
+}
+
+.resize-handle--y {
+  height: 8px;
+  margin: -4px 0;
+  cursor: row-resize;
+}
+
+.resize-handle--y::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  transform: translateY(-50%);
+  background: rgba(255, 248, 232, 0.16);
+  transition: background 120ms ease, box-shadow 120ms ease;
+}
+
+.resize-handle--y:hover::after,
+.resize-handle--y:focus-visible::after,
+.resize-handle--dragging::after {
+  background: rgba(212, 177, 106, 0.9);
+  box-shadow: 0 0 6px rgba(212, 177, 106, 0.55);
+}
