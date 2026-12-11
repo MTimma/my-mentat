@@ -2549,15 +2549,20 @@
   text-align: left;
   cursor: pointer;
   transition: box-shadow 0.12s ease;
+  /* Round / endgame / conflict banners must paint above the hover edit and
+     cancel-edit buttons (z-index 2/3) in the turn cells. */
+  position: relative;
+  z-index: 4;
 }
 
-/* Keep Round / Setup / Endgame title visible while scrolling within the block. */
+/* Keep Round / Setup / Endgame title visible while scrolling within the block.
+   Above the other banners (z-index 4) so they stay on top as rows scroll under. */
 .birdseye-turn-history__banner--round-start,
 .birdseye-turn-history__banner--setup,
 .birdseye-turn-history__banner--endgame {
   position: sticky;
   top: 0;
-  z-index: 3;
+  z-index: 5;
   background: rgba(14, 12, 10, 0.96);
 }
 
