@@ -24,6 +24,80 @@ function isBrandIconPath(pathname: string): boolean {
     pathname === '/manifest.webmanifest'
   )
 }
+
+const IMAGE_FILE_EXTENSIONS = new Set(['.png', '.jpg', '.jpeg', '.webp', '.avif', '.gif', '.svg'])
+
+/** Public art that the app never renders (dev-only previews / scratch files / brand icons). */
+function isPreloadablePublicImage(relPath: string): boolean {
+  if (relPath.startsWith('icon/previews/') || relPath.startsWith('__tmp_')) return false
+  return !isBrandIconPath(`/${relPath}`)
+}
+
+function collectPublicImageUrls(publicDir: string): string[] {
+  if (!fs.existsSync(publicDir)) return []
+  const urls: string[] = []
+  const walk = (dir: string) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      if (entry.name.startsWith('.')) continue
+      const full = path.join(dir, entry.name)
+      if (entry.isDirectory()) {
+        walk(full)
+        continue
+      }
+      if (!entry.isFile()) continue
+      if (!IMAGE_FILE_EXTENSIONS.has(path.extname(entry.name).toLowerCase())) continue
+      const rel = path.relative(publicDir, full).split(path.sep).join('/')
+      if (isPreloadablePublicImage(rel)) urls.push(`/${rel}`)
+    }
+  }
+  walk(publicDir)
+  return urls.sort()
+}
+
+/**
+ * Exposes every preloadable image under `public/` as `virtual:image-manifest`.
+ * The background preloader uses it to warm the whole art set without hand-maintained lists.
+ */
+function imageManifestPlugin(): Plugin {
+  const virtualId = 'virtual:image-manifest'
+  const resolvedId = `\0${virtualId}`
+  let publicDir = ''
+
+  return {
+    name: 'image-manifest',
+    configResolved(config) {
+      publicDir = path.resolve(config.root, 'public')
+    },
+    resolveId(id) {
+      return id === virtualId ? resolvedId : null
+    },
+    load(id) {
+      if (id !== resolvedId) return null
+      const urls = collectPublicImageUrls(publicDir)
+      return `export const ALL_IMAGE_URLS = ${JSON.stringify(urls)}\n`
+    },
+    configureServer(server) {
+      if (!fs.existsSync(publicDir)) return
+      const invalidate = () => {
+        const mod = server.moduleGraph.getModuleById(resolvedId)
+        if (mod) server.moduleGraph.invalidateModule(mod)
+      }
+      server.watcher.add(publicDir)
+      const isImageFile = (file: string) =>
+        IMAGE_FILE_EXTENSIONS.has(path.extname(file).toLowerCase())
+      for (const event of ['add', 'unlink'] as const) {
+        server.watcher.on(event, file => {
+          if (file.startsWith(publicDir) && isImageFile(file)) invalidate()
+        })
+      }
+      for (const event of ['addDir', 'unlinkDir'] as const) {
+        server.watcher.on(event, file => {
+          if (file.startsWith(publicDir)) invalidate()
+        })
+      }
+    },
+  }
+}
 import { loadEnv } from 'vite'
 import react from '@vitejs/plugin-react-swc'
 import { VitePWA } from 'vite-plugin-pwa'
@@ -91,6 +165,7 @@ export default defineConfig(({ mode }) => {
     react(),
     gamePackDevSavePlugin(),
     pwaIconCacheBustPlugin(),
+    imageManifestPlugin(),
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: [

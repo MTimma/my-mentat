@@ -5,6 +5,8 @@ type PreloadOptions = {
   concurrency?: number
   /** Idle timeout before starting (ms). */
   idleTimeoutMs?: number
+  /** Network priority hint for the warmed images. Default `auto`. */
+  fetchPriority?: 'high' | 'low' | 'auto'
 }
 
 /**
@@ -19,6 +21,7 @@ export function schedulePreloadImageUrls(
 
   const concurrency = Math.max(1, options.concurrency ?? 6)
   const idleTimeoutMs = options.idleTimeoutMs ?? 5000
+  const fetchPriority = options.fetchPriority ?? 'auto'
   const pending = urls.filter(href => href && !warmedImageUrls.has(href))
   if (pending.length === 0) return
   for (const href of pending) warmedImageUrls.add(href)
@@ -32,6 +35,8 @@ export function schedulePreloadImageUrls(
         const href = pending[index++]
         active += 1
         const img = new Image()
+        img.decoding = 'async'
+        img.fetchPriority = fetchPriority
         const done = () => {
           active -= 1
           pump()
