@@ -12,6 +12,10 @@
         "max_tokens": 4096
       },
       {
+        "name": "deepseek/deepseek-v4.1-flash-1017",
+        "max_output_tokens": 16384000000
+      },
+      {
         "name": "meta-llama/llama-3.3-70b-instruct",
         "max_tokens": 4096
       }

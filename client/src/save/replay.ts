@@ -33,12 +33,62 @@ export interface ReplayResult {
   divergences: ReplayDivergence[]
 }
 
+/**
+ * Local switch for replay tracing (foldspace deck changes + rejected actions).
+ * Flip to `true` while debugging a replay divergence; leave `false` otherwise.
+ */
+const REPLAY_DEBUG = false
+
 /** Fold events through the reducer, verifying END_TURN checksums when present. */
 export function replayEvents(initial: GameState, events: EventEntry[]): ReplayResult {
   const divergences: ReplayDivergence[] = []
+  const rejected: Array<{ turn: number | string; eventIndex: number; type: string }> = []
   let state = initial
+  if (REPLAY_DEBUG) {
+    console.log('[replay] initial foldspaceDeck', initial.foldspaceDeck.map(c => c.id))
+  }
   events.forEach((entry, eventIndex) => {
-    state = applyRecordedAction(state, entry.a).state
+    const before = state
+    const stepped = applyRecordedAction(state, entry.a)
+    state = stepped.state
+    const turn = entry.ctx?.turn ?? '?'
+    if (REPLAY_DEBUG && before.foldspaceDeck !== state.foldspaceDeck) {
+      console.log(
+        `[replay] turn ${turn} event ${eventIndex} ${entry.a.type} foldspaceDeck`,
+        before.foldspaceDeck.map(c => c.id),
+        '->',
+        state.foldspaceDeck.map(c => c.id)
+      )
+    }
+    // A rejected action returns its input unchanged. During replay that means the
+    // recorded event no longer applies — the turn it belongs to is dropped.
+    if (stepped.state === stepped.preAction) {
+      const action = entry.a
+      rejected.push({ turn, eventIndex, type: action.type })
+      if (REPLAY_DEBUG) {
+        const detail: Record<string, unknown> = {
+          turn,
+          round: entry.ctx?.round ?? before.currentRound,
+          eventIndex,
+          type: action.type,
+          action,
+          phase: before.phase,
+          activePlayerId: before.activePlayerId,
+        }
+        if (action.type === 'PLAY_CARD') {
+          const player = before.players.find(p => p.id === action.playerId)
+          detail.playerId = action.playerId
+          detail.cardId = action.cardId
+          detail.deckIndex = action.deckIndex
+          detail.inDeck = player?.deck.some(c => c.id === action.cardId) ?? false
+          detail.inDiscard = player?.discardPile.some(c => c.id === action.cardId) ?? false
+          detail.inPlayArea = player?.playArea.some(c => c.id === action.cardId) ?? false
+          detail.inTrash = player?.trash.some(c => c.id === action.cardId) ?? false
+          detail.deckIds = player?.deck.map(c => c.id)
+        }
+        console.warn(`[replay] turn ${turn} event ${eventIndex} action rejected`, detail)
+      }
+    }
     if (entry.ck) {
       for (const [key, expected] of Object.entries(entry.ck)) {
         const playerId = Number(key.slice(1))
@@ -49,6 +99,12 @@ export function replayEvents(initial: GameState, events: EventEntry[]): ReplayRe
       }
     }
   })
+  if (REPLAY_DEBUG && rejected.length > 0) {
+    console.warn(
+      '[replay] rejected actions:',
+      rejected.map(r => `turn ${r.turn} event ${r.eventIndex} ${r.type}`)
+    )
+  }
   return { state: repairLegacyTechDiscardState(state), divergences }
 }
 

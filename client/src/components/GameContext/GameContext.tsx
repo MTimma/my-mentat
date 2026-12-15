@@ -218,7 +218,6 @@ import {
 } from '../../data/leaderAbilities/ilesaSetAside'
 import { seedTessiaSnoopers, tryTessiaSnooperClaim } from '../../data/leaderAbilities/tessiaSnoopers'
 import { countSpiceMustFlowCards } from '../../utils/spiceMustFlow'
-import { returnTrashedReserveCards } from '../../utils/reserveCards'
 import { applySandboxDeckEdit } from '../../utils/sandboxDeckPools'
 import { defaultSavedPlayerName, normalizeStoredPlayerName, playerNameOnBegin } from '../../utils/playerName'
 import { getOpponentDiscardableCards, validateDiscardCostSelection } from '../../utils/playAreaDisplay'
@@ -6715,8 +6714,10 @@ function gameReducerInternal(state: GameState, action: GameAction): GameState {
             break
 
           case 'foldspace': {
-            const card = newState.foldspaceDeck.pop()
+            const foldspaceDeck = newState.foldspaceDeck
+            const card = foldspaceDeck[foldspaceDeck.length - 1]
             if (card) {
+              newState.foldspaceDeck = foldspaceDeck.slice(0, -1)
               currPlayer.discardPile = [...currPlayer.discardPile, card]
               updatedGains.push({
                 round: newState.currentRound,
@@ -10356,9 +10357,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
   for (const trigger of TURN_TRIGGERS) {
     next = trigger(state, next)
   }
-  // Trashed reserve cards (Foldspace, Arrakis Liaison, The Spice Must Flow) return
-  // to their reserve decks instead of staying in trash.
-  return returnTrashedReserveCards(next)
+  return next
 }
 
 const RECLAIMED_FORCES_NAME = 'Reclaimed Forces'

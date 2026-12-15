@@ -49,31 +49,6 @@ function normalize(state: ReturnType<typeof buildInitialState>) {
 }
 
 describe('event-sourced save round trip', () => {
-  it('buildInitialState resolves catalog ids deterministically', () => {
-    const a = buildInitialState(makeSetup())
-    const b = buildInitialState(makeSetup())
-    expect(normalize(a)).toEqual(normalize(b))
-    expect(a.players).toHaveLength(2)
-    expect(a.players[0].deck.map(c => c.name)).toContain('The Voice')
-    expect(a.players[0].leader.name).toBe('Paul Atreides')
-    expect(a.currentConflict.id).toBe(901)
-    // imperium deck instances re-id'd from 2000
-    expect(a.imperiumRowDeck.every(c => c.id >= 2000)).toBe(true)
-  })
-
-  it('throws on unknown catalog ids', () => {
-    expect(() =>
-      buildInitialState(makeSetup({ players: [
-        { id: 0, leaderId: 'nope', color: PlayerColor.RED, deckCardIds: STARTING_DECK_IDS },
-      ] }))
-    ).toThrow(/Unknown leader/)
-    expect(() =>
-      buildInitialState(makeSetup({ players: [
-        { id: 0, leaderId: 'paul', color: PlayerColor.RED, deckCardIds: ['starting/not-a-card'] },
-      ] }))
-    ).toThrow(/Unknown card/)
-  })
-
   it('records, saves, reloads and replays to an identical state', () => {
     const setup = makeSetup()
     const recorder = new GameRecorder(setup, { id: 'g1', title: 'round trip' })

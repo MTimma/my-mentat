@@ -6,6 +6,7 @@ import type {
 } from '../../types/GameTypes'
 import { FactionType, GainSource, RewardType } from '../../types/GameTypes'
 import type { InfluenceMilestoneMeta } from '../../utils/influenceVictoryPoints'
+import { returnTrashedReserveCards } from '../../utils/reserveCards'
 
 /**
  * Turn-scoped triggers that depend on gains produced by any action. Each trigger
@@ -31,7 +32,14 @@ export interface TurnTriggerDeps {
 }
 
 export function createTurnTriggers(deps: TurnTriggerDeps): TurnTrigger[] {
-  return [createGuildImpersonatorSpiceTrigger(deps)]
+  return [
+    createGuildImpersonatorSpiceTrigger(deps),
+    createReserveCardReturnTrigger(),
+  ]
+}
+
+function createReserveCardReturnTrigger(): TurnTrigger {
+  return (_before, after) => returnTrashedReserveCards(after)
 }
 
 /**
