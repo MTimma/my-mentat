@@ -53,6 +53,7 @@ describe('endgame per-card reveal', () => {
     s = applyGameAction(s, { type: 'FINALIZE_ENDGAME' })
 
     expect(s.endgameWinners).toEqual([0])
+    // Endgame resolution row first, then the auto-calculated final standings turn.
     expect(s.history[s.history.length - 2].historyEntryKind).toBe('endgame')
     expect(s.history[s.history.length - 1].historyEntryKind).toBe('final-standings')
   })

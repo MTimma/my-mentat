@@ -60,6 +60,7 @@ import {
 } from '../utils/playChromeTheme'
 import SetupSnapshotPreview from './SetupSnapshotPreview/SetupSnapshotPreview'
 import TurnGainsDisplay from './TurnGainsDisplay/TurnGainsDisplay'
+import { EndgameStandings } from './EndgameOverlay/EndgameStandings'
 import { type LoadSaveFn } from '../api/gamesApi'
 import TurnHistoryNav from './TurnHistoryNav/TurnHistoryNav'
 import { TurnHistoryUndoButton } from './TurnHistoryUndoButton'
@@ -636,11 +637,15 @@ const TurnHistory: React.FC<TurnHistoryProps> = ({
           <SetupSnapshotPreview imperiumRow={turn.imperiumRow} currentConflict={turn.currentConflict} />
         ) : null}
         {isEndgameEntry && renderEndgameRevealsByPlayer(turn)}
+        {isFinalStandingsEntry ? (
+          <div className="turn-history-final-standings">
+            <EndgameStandings gameState={turn} />
+          </div>
+        ) : null}
         {(showHistoryGains ||
           isConflictRewardsEntry ||
           isLegacyCombinedCombatHistoryEntry(turn) ||
-          isEndgameEntry ||
-          isFinalStandingsEntry) &&
+          isEndgameEntry) &&
           showStandardGains &&
           renderStandardGainsBlock(turn, {
             groupGainsByPlayer,

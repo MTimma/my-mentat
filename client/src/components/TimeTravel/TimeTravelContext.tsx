@@ -3,6 +3,7 @@ import { GameState } from '../../types/GameTypes'
 import { finishedEditFocusIndex } from '../../utils/editTurnFocus'
 import {
   clampHistoryViewIndex,
+  shouldHideLiveHistoryEntry,
   shouldHideLiveTurnForViewers,
 } from '../../utils/endgameHistoryDisplay'
 import {
@@ -20,7 +21,7 @@ interface TimeTravelContextType {
   // Whether we're viewing historical state
   isViewingHistory: boolean
 
-  /** View-only in-progress: live turn is off-limits. */
+  /** Live entry is off-limits: view-only in-progress, or the endgame has resolved. */
   hideLiveTurn: boolean
   
   // The state to display (historical or live)
@@ -71,7 +72,11 @@ export const TimeTravelProvider: React.FC<TimeTravelProviderProps> = ({
   onUndoToTurn,
   canEdit = true,
 }) => {
-  const hideLiveTurn = shouldHideLiveTurnForViewers(canEdit, gameState)
+  // The live pseudo-entry is hidden for view-only in-progress games and once the
+  // endgame resolves. Navigation must not land on that hidden slot in either case.
+  const hideLiveTurn =
+    shouldHideLiveTurnForViewers(canEdit, gameState) ||
+    shouldHideLiveHistoryEntry(gameState.history, gameState)
   const historyLength = gameState.history.length
   const previewHistory = useMemo(
     () => gameState.redoPreviewHistory ?? [],
@@ -81,7 +86,12 @@ export const TimeTravelProvider: React.FC<TimeTravelProviderProps> = ({
   const redoEditing = Boolean(gameState.redoEditing)
   const redoFocusIndex = gameState.redoFocusIndex ?? null
   const [viewingTurnIndex, setViewingTurnIndex] = useState<number | null>(() =>
-    clampHistoryViewIndex(null, gameState.history.length, shouldHideLiveTurnForViewers(canEdit, gameState))
+    clampHistoryViewIndex(
+      null,
+      gameState.history.length,
+      shouldHideLiveTurnForViewers(canEdit, gameState) ||
+        shouldHideLiveHistoryEntry(gameState.history, gameState)
+    )
   )
   const wasRedoEditingRef = useRef(false)
   const appliedRedoFocusRef = useRef<number | null>(null)

@@ -188,6 +188,29 @@
   justify-content: flex-end;
 }
 
+/* Final standings box inside the final-standings history row (max half the panel height). */
+.turn-history-final-standings {
+  max-height: 50vh;
+  overflow-y: auto;
+  margin-bottom: 8px;
+}
+
+.turn-history-final-standings .endgame-standings {
+  margin-bottom: 0;
+}
+
+/* Narrow panel: let the leader line and stats wrap instead of a 5-col grid. */
+.turn-history-final-standings .endgame-standing-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.turn-history-final-standings .endgame-standing-name {
+  flex: 1 1 auto;
+}
+
 .turn-history-row {
   position: relative;
   display: flex;

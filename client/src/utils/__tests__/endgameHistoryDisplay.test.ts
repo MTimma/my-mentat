@@ -102,4 +102,22 @@ describe('endgameHistoryDisplay', () => {
     expect(clampHistoryViewIndex(5, 5, false)).toBe(null)
     expect(clampHistoryViewIndex(null, 0, true)).toBe(null)
   })
+
+  it('clamps editors to the last row once the endgame resolves (no phantom live slot)', () => {
+    const finished = {
+      ...getFreshDefaultGameState(),
+      phase: GamePhase.END_GAME,
+      endgameWinners: [0],
+    }
+    const turns = [
+      { ...getFreshDefaultGameState(), historyEntryKind: 'endgame' as const },
+      { ...getFreshDefaultGameState(), historyEntryKind: 'final-standings' as const },
+    ]
+    // Editors normally keep the live slot, but the resolved endgame hides it.
+    const hideLive =
+      shouldHideLiveTurnForViewers(true, finished) || shouldHideLiveHistoryEntry(turns, finished)
+    expect(hideLive).toBe(true)
+    expect(clampHistoryViewIndex(null, turns.length, hideLive)).toBe(turns.length - 1)
+    expect(clampHistoryViewIndex(turns.length, turns.length, hideLive)).toBe(turns.length - 1)
+  })
 })

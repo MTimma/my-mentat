@@ -856,6 +856,7 @@ function completeEndgamePhase(state: GameState): GameState {
   const gainsForHistory = dedupeGains(state.gains ?? [])
   const winners = resolveEndgameWinners(state)
   const resolvedState = { ...state, endgameWinners: winners }
+  // Endgame resolution row first, then the auto-calculated final standings turn.
   const endgameSnapshot = snapshotEndgameForHistory(
     state,
     gainsForHistory,
