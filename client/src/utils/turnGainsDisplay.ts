@@ -315,6 +315,12 @@ export function combatPlacementRankFromGainName(name: string): number | null {
   return null
 }
 
+/** Placement rank from a final-standings gain name like "1st place" / "5th place". */
+export function placementRankFromGainName(name: string | undefined): number {
+  const match = name?.match(/\d+/)
+  return match ? Number(match[0]) : 0
+}
+
 function combatPlacementRankForPlayerGains(gains: Gain[]): number {
   let best = Number.POSITIVE_INFINITY
   for (const gain of gains) {

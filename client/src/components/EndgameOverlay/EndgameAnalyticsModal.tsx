@@ -224,8 +224,8 @@ const EndgameAnalyticsModal: React.FC<EndgameAnalyticsModalProps> = ({
       <div className="endgame-analytics-panel">
         <div className="endgame-modal-header">
           <h2 className="endgame-modal-title">
-            Analytics
-            {gameName ? <span className="endgame-modal-title-game"> — {gameName}</span> : null}
+            
+            {gameName ? <span className="endgame-modal-title-game"> {gameName}</span> : null}
           </h2>
           <button
             type="button"

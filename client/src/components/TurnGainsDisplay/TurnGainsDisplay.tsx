@@ -18,6 +18,7 @@ import {
   isRevealPooledRewardType,
   isSelfTrashedTechTileGain,
   peelFreighterRecallsFromCosts,
+  placementRankFromGainName,
   resolveFreighterMoveGroupTitle,
   splitGainsByCostAndReward,
   splitRevealPooledGains,
@@ -40,6 +41,7 @@ import AgentIcon from '../AgentIcon/AgentIcon'
 import DreadnoughtIcon from '../DreadnoughtIcon/DreadnoughtIcon'
 import FreighterIcon from '../FreighterIcon/FreighterIcon'
 import TechTileFlipBadge from '../TechTileFlipBadge/TechTileFlipBadge'
+import PlacementMedal from '../PlacementMedal/PlacementMedal'
 import { catalogDeckCardImageById } from '../../utils/cardCatalogLookup'
 import { withImageZoomHint } from '../AltImagePreview/imageZoomHint'
 import './TurnGainsDisplay.css'
@@ -515,9 +517,7 @@ const TurnGainsDisplay: React.FC<TurnGainsDisplayProps> = ({
             <span className="turn-gain-recall-space">{gain.name}</span>
           </span>
         ) : rewardType === RewardType.PLACEMENT ? (
-          <span className="turn-gain-placement" title={displayName}>
-            {gain.name}
-          </span>
+          <PlacementMedal rank={placementRankFromGainName(gain.name)} title={displayName} />
         ) : rewardType === RewardType.PERSUASION ? (
           <span className="gain-persuasion-badge" title={displayName} aria-hidden="true">
             <span className="gain-persuasion-diamond" />
@@ -585,6 +585,10 @@ const TurnGainsDisplay: React.FC<TurnGainsDisplayProps> = ({
     const nonSpecialResourceGains = resourceGains.filter(g => {
       if (inlineTrash && g.type === RewardType.TRASH) return false
       if (inlineDiscards && g.type === RewardType.DISCARD) return false
+      if (g.type === RewardType.PLACEMENT) {
+        const rank = placementRankFromGainName(g.name)
+        if (rank < 1 || rank > 3) return false
+      }
       return true
     })
 

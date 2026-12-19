@@ -1,0 +1,73 @@
+/* Final-standings placement medal: a beveled square (same face as the board
+   tracker cubes) with a ribbon and an embossed star. */
+.placement-medal {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  line-height: 0;
+}
+
+.placement-medal__svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.placement-medal__ribbon {
+  fill: #b23b3b;
+  stroke: rgba(0, 0, 0, 0.45);
+  stroke-width: 0.5;
+  stroke-linejoin: round;
+}
+
+.placement-medal__body {
+  stroke: rgba(0, 0, 0, 0.5);
+  stroke-width: 1;
+}
+
+.placement-medal__bevel-light {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.5);
+  stroke-width: 1.25;
+  stroke-linecap: round;
+}
+
+.placement-medal__bevel-dark {
+  fill: none;
+  stroke: rgba(0, 0, 0, 0.28);
+  stroke-width: 1.25;
+  stroke-linecap: round;
+}
+
+.placement-medal__star {
+  stroke: rgba(0, 0, 0, 0.35);
+  stroke-width: 0.5;
+  stroke-linejoin: round;
+}
+
+.placement-medal--gold .placement-medal__body {
+  fill: #e0a83c;
+}
+
+.placement-medal--gold .placement-medal__star {
+  fill: #fff3c0;
+}
+
+.placement-medal--silver .placement-medal__body {
+  fill: #b9c2cc;
+}
+
+.placement-medal--silver .placement-medal__star {
+  fill: #ffffff;
+}
+
+.placement-medal--bronze .placement-medal__body {
+  fill: #b06a34;
+}
+
+.placement-medal--bronze .placement-medal__star {
+  fill: #ffd9a8;
+}

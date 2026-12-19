@@ -2352,7 +2352,7 @@
 
 .combat-area-cluster-stack--column.combat-area-cluster-stack--play-horizontal {
   /* Default turn-history height until the user drags the resize line. */
-  --birdseye-turn-history-height: 87px;
+  --birdseye-turn-history-height: 143px;
   overflow: hidden;
 }
 
