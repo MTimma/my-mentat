@@ -205,6 +205,8 @@
   height: 28px;
   border-radius: 50%;
   object-fit: cover;
+  border: 2px solid var(--chrome-border-accent-strong);
+  box-sizing: border-box;
   flex-shrink: 0;
 }
 
@@ -487,6 +489,9 @@
   align-items: center;
   gap: 4px;
   white-space: nowrap;
+  font-size: 0.78rem;
+  font-weight: 400;
+  color: var(--chrome-text);
 }
 
 .endgame-analytics-bar-cell {
@@ -558,9 +563,9 @@
 
 .endgame-player-stat-name {
   margin: 0 0 4px;
-  font-size: 0.95rem;
-  font-weight: 700;
-  color: var(--chrome-text-strong);
+  font-size: 0.78rem;
+  font-weight: 400;
+  color: var(--chrome-text);
 }
 
 .endgame-player-stat-summary {
@@ -657,6 +662,27 @@
   white-space: nowrap;
 }
 
+/* Most-visited space across all players. */
+.endgame-analytics-table--board tr.endgame-analytics-table__row--top-total th,
+.endgame-analytics-table--board tr.endgame-analytics-table__row--top-total td {
+  border-top: 2px solid #fff;
+  border-bottom: 2px solid #fff;
+}
+
+.endgame-analytics-table--board tr.endgame-analytics-table__row--top-total th:first-child {
+  border-left: 2px solid #fff;
+}
+
+.endgame-analytics-table--board tr.endgame-analytics-table__row--top-total td:last-child {
+  border-right: 2px solid #fff;
+}
+
+/* Each player's most-visited space, bordered in that player's colour. */
+.endgame-analytics-table--board td.endgame-analytics-table__cell--top-player {
+  box-shadow: inset 0 0 0 2px var(--top-player-color, #fff);
+  border-radius: 4px;
+}
+
 @media (max-width: 720px) {
   .endgame-modal-header {
     flex-direction: column;
@@ -672,3 +698,183 @@
     height: 40px;
   }
 }
+
+/* ------------------------------------------------------------------ */
+/* Player colour accents                                               */
+/* ------------------------------------------------------------------ */
+
+.endgame-player-stat-block {
+  border-left-width: 3px;
+}
+
+.endgame-player-stat-block--red {
+  border-left-color: #d32f2f;
+}
+
+.endgame-player-stat-block--green {
+  border-left-color: #388e3c;
+}
+
+.endgame-player-stat-block--yellow {
+  border-left-color: #e6b800;
+}
+
+.endgame-player-stat-block--blue {
+  border-left-color: #1976d2;
+}
+
+.endgame-player-stat-block--red .endgame-leader-portrait {
+  border-color: #d32f2f;
+}
+
+.endgame-player-stat-block--green .endgame-leader-portrait {
+  border-color: #388e3c;
+}
+
+.endgame-player-stat-block--yellow .endgame-leader-portrait {
+  border-color: #e6b800;
+}
+
+.endgame-player-stat-block--blue .endgame-leader-portrait {
+  border-color: #1976d2;
+}
+
+/* ------------------------------------------------------------------ */
+/* Resource line chart                                                 */
+/* ------------------------------------------------------------------ */
+
+.endgame-resource-chart {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--chrome-border);
+  border-radius: 10px;
+  background:
+    radial-gradient(circle at 18% 0%, rgba(90, 160, 220, 0.1), transparent 55%),
+    linear-gradient(180deg, rgba(12, 16, 22, 0.92), rgba(8, 10, 14, 0.96));
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.03),
+    0 8px 24px rgba(0, 0, 0, 0.25);
+}
+
+.endgame-resource-chart__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  font-size: 0.78rem;
+  color: var(--chrome-text);
+}
+
+.endgame-resource-chart__legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.endgame-resource-chart__legend-avatar {
+  width: 18px;
+  height: 18px;
+}
+
+.endgame-resource-chart__swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5);
+  flex-shrink: 0;
+}
+
+.endgame-resource-chart__plot {
+  position: relative;
+  width: 100%;
+}
+
+.endgame-resource-chart__svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+.endgame-resource-chart__grid {
+  stroke: rgba(140, 180, 220, 0.16);
+  stroke-width: 1;
+  stroke-dasharray: 3 5;
+}
+
+.endgame-resource-chart__axis-label {
+  fill: var(--chrome-text-muted);
+  font-size: 11px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  letter-spacing: 0.04em;
+}
+
+.endgame-resource-chart__guide {
+  stroke: rgba(190, 225, 255, 0.45);
+  stroke-width: 1;
+  stroke-dasharray: 2 4;
+  pointer-events: none;
+}
+
+.endgame-resource-chart__column {
+  pointer-events: all;
+}
+
+.endgame-resource-chart__column--clickable {
+  cursor: pointer;
+}
+
+.endgame-resource-chart__tooltip {
+  position: absolute;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 120px;
+  max-width: min(220px, 70vw);
+  padding: 7px 9px;
+  border-radius: 7px;
+  border: 1px solid rgba(150, 200, 240, 0.35);
+  background: rgba(8, 12, 18, 0.94);
+  box-shadow:
+    0 8px 22px rgba(0, 0, 0, 0.45),
+    0 0 0 1px rgba(0, 0, 0, 0.4);
+  color: #e8f2ff;
+  font-size: 0.72rem;
+  line-height: 1.3;
+  pointer-events: none;
+  white-space: normal;
+}
+
+.endgame-resource-chart__tooltip-turn {
+  font-weight: 700;
+  color: #bfe3ff;
+  letter-spacing: 0.03em;
+}
+
+.endgame-resource-chart__tooltip-player {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #dbe9f7;
+}
+
+.endgame-resource-chart__tooltip-player strong {
+  color: #fff;
+  font-weight: 800;
+}
+
+.endgame-resource-chart__tooltip-hint {
+  color: #9fb6c9;
+  font-size: 0.68rem;
+  font-style: italic;
+}
+
+.endgame-resource-chart__note {
+  margin: 0;
+  font-size: 0.72rem;
+  color: var(--chrome-text-muted);
+  font-style: italic;
+}
+

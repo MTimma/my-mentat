@@ -11,7 +11,10 @@ import {
   type NamedCardStat,
   type PlayerGameStatistics,
 } from '../../utils/endgameAnalytics'
+import { playerColorHex } from '../../utils/playerColors'
+import { withImageZoomHint } from '../AltImagePreview/imageZoomHint'
 import { EndgameLeaderAvatar } from './EndgameStandings'
+import EndgameResourceChart from './EndgameResourceChart'
 import './EndgameOverlay.css'
 
 export interface EndgameAnalyticsModalProps {
@@ -21,16 +24,11 @@ export interface EndgameAnalyticsModalProps {
   gameName?: string
   isVisible: boolean
   onClose: () => void
-}
-
-function ResourceCell({ value, max }: { value: number; max: number }) {
-  const width = max > 0 ? Math.max(8, Math.round((value / max) * 100)) : 0
-  return (
-    <span className="endgame-analytics-bar-cell">
-      <span className="endgame-analytics-bar" style={{ width: `${width}%` }} aria-hidden="true" />
-      <span className="endgame-analytics-value">{value}</span>
-    </span>
-  )
+  /** Jump to the matching row in turn history. */
+  onSelectTurn?: (turnIndex: number) => void
+  /** Controlled analytics section (so the board can react to Board Visits). */
+  section?: EndgameAnalyticsSection
+  onSectionChange?: (section: EndgameAnalyticsSection) => void
 }
 
 function CardThumbGrid({ cards, intrigue = false }: { cards: NamedCardStat[] | Card[]; intrigue?: boolean }) {
@@ -42,13 +40,25 @@ function CardThumbGrid({ cards, intrigue = false }: { cards: NamedCardStat[] | C
     <div className="endgame-card-thumb-grid">
       {cards.map(card => {
         const count = 'count' in card ? card.count : 1
-        const key = `${card.id}-${card.name}`
+        const id = 'count' in card ? card.cardId : card.id
+        const name = 'count' in card ? card.cardName : card.name
+        const key = `${id}-${name}`
         return (
-          <figure key={key} className="endgame-card-thumb" title={card.name}>
+          <figure
+            key={key}
+            className="endgame-card-thumb"
+            title={card.image ? withImageZoomHint(name) : name}
+          >
             {card.image ? (
-              <img src={card.image} alt="" className="endgame-card-thumb-img" draggable={false} />
+              <img
+                src={card.image}
+                alt=""
+                className="endgame-card-thumb-img"
+                draggable={false}
+                data-preview-src={card.image}
+              />
             ) : (
-              <span className="endgame-card-thumb-fallback">{card.name}</span>
+              <span className="endgame-card-thumb-fallback">{name}</span>
             )}
             {count > 1 ? <figcaption className="endgame-card-thumb-count">×{count}</figcaption> : null}
             {intrigue ? <span className="endgame-card-thumb-badge">Intrigue</span> : null}
@@ -71,9 +81,11 @@ function PlayerStatBlock({
   return (
     <section className={`endgame-player-stat-block endgame-player-stat-block--${player.color}`}>
       <header className="endgame-player-stat-header">
-        <EndgameLeaderAvatar player={player} variant="portrait" />
+        <EndgameLeaderAvatar player={player}  />
         <div className="endgame-player-stat-heading">
-          <h4 className="endgame-player-stat-name">{player.leader.name}</h4>
+          <h4 className="endgame-player-stat-name">
+            {player.leader.name}
+          </h4>
           {summary ? <div className="endgame-player-stat-summary">{summary}</div> : null}
         </div>
       </header>
@@ -197,8 +209,13 @@ const EndgameAnalyticsModal: React.FC<EndgameAnalyticsModalProps> = ({
   gameName,
   isVisible,
   onClose,
+  onSelectTurn,
+  section,
+  onSectionChange,
 }) => {
-  const [analyticsSection, setAnalyticsSection] = useState<EndgameAnalyticsSection>('resources')
+  const [internalSection, setInternalSection] = useState<EndgameAnalyticsSection>('resources')
+  const analyticsSection = section ?? internalSection
+  const setAnalyticsSection = onSectionChange ?? setInternalSection
   const [analyticsMetric, setAnalyticsMetric] = useState<EndgameResourceMetric>('vp')
 
   const analyticsState = analyticsSourceState ?? gameState
@@ -211,6 +228,32 @@ const EndgameAnalyticsModal: React.FC<EndgameAnalyticsModalProps> = ({
     [analyticsState.history, analyticsState]
   )
   const boardVisitRows = useMemo(() => collectBoardVisitRows(gameStats), [gameStats])
+  const boardVisitTotals = useMemo(() => {
+    const totals = new Map<number, number>()
+    for (const row of boardVisitRows) {
+      let total = 0
+      for (const player of gameState.players) {
+        total +=
+          gameStats[player.id]?.boardVisits.find(visit => visit.spaceId === row.spaceId)?.count ?? 0
+      }
+      totals.set(row.spaceId, total)
+    }
+    return totals
+  }, [boardVisitRows, gameStats, gameState.players])
+  const maxBoardVisitTotal = useMemo(
+    () => Math.max(0, ...boardVisitTotals.values()),
+    [boardVisitTotals]
+  )
+  const maxBoardVisitsPerPlayer = useMemo(() => {
+    const max = new Map<number, number>()
+    for (const player of gameState.players) {
+      const visits = gameStats[player.id]?.boardVisits ?? []
+      max.set(player.id, visits.reduce((value, visit) => Math.max(value, visit.count), 0))
+    }
+    return max
+  }, [gameStats, gameState.players])
+  const metricLabel =
+    ENDGAME_RESOURCE_METRICS.find(metric => metric.key === analyticsMetric)?.label ?? 'Value'
 
   if (!isVisible) return null
 
@@ -219,7 +262,7 @@ const EndgameAnalyticsModal: React.FC<EndgameAnalyticsModalProps> = ({
       className="endgame-analytics-overlay"
       role="dialog"
       aria-modal="true"
-      aria-label="Endgame analytics"
+      aria-label="Game analytics"
     >
       <div className="endgame-analytics-panel">
         <div className="endgame-modal-header">
@@ -275,45 +318,13 @@ const EndgameAnalyticsModal: React.FC<EndgameAnalyticsModalProps> = ({
                   </button>
                 ))}
               </div>
-              <div className="endgame-analytics-table-wrap">
-                <table className="endgame-analytics-table">
-                  <thead>
-                    <tr>
-                      <th scope="col">Point</th>
-                      {gameState.players.map(player => (
-                        <th key={player.id} scope="col">
-                          <span className="endgame-analytics-player-head">
-                            <EndgameLeaderAvatar player={player} variant="icon" />
-                            {player.leader.name}
-                          </span>
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {analytics.map(point => {
-                      const max = Math.max(
-                        ...point.players.map(snapshot => snapshot[analyticsMetric]),
-                        1
-                      )
-                      return (
-                        <tr key={point.index}>
-                          <th scope="row">{point.label}</th>
-                          {gameState.players.map(player => {
-                            const snapshot = point.players.find(p => p.playerId === player.id)
-                            const value = snapshot?.[analyticsMetric] ?? 0
-                            return (
-                              <td key={player.id}>
-                                <ResourceCell value={value} max={max} />
-                              </td>
-                            )
-                          })}
-                        </tr>
-                      )
-                    })}
-                  </tbody>
-                </table>
-              </div>
+              <EndgameResourceChart
+                points={analytics}
+                players={gameState.players}
+                metric={analyticsMetric}
+                metricLabel={metricLabel}
+                onSelectTurn={onSelectTurn}
+              />
             </>
           ) : null}
 
@@ -365,17 +376,47 @@ const EndgameAnalyticsModal: React.FC<EndgameAnalyticsModalProps> = ({
                       </td>
                     </tr>
                   ) : (
-                    boardVisitRows.map(row => (
-                      <tr key={row.spaceId}>
-                        <th scope="row">{row.spaceName}</th>
-                        {gameState.players.map(player => {
-                          const count =
-                            gameStats[player.id]?.boardVisits.find(v => v.spaceId === row.spaceId)
-                              ?.count ?? 0
-                          return <td key={player.id}>{count > 0 ? count : '—'}</td>
-                        })}
-                      </tr>
-                    ))
+                    boardVisitRows.map(row => {
+                      const rowTotal = boardVisitTotals.get(row.spaceId) ?? 0
+                      const isTopTotal = rowTotal > 0 && rowTotal === maxBoardVisitTotal
+                      return (
+                        <tr
+                          key={row.spaceId}
+                          className={
+                            isTopTotal ? 'endgame-analytics-table__row--top-total' : undefined
+                          }
+                        >
+                          <th scope="row">{row.spaceName}</th>
+                          {gameState.players.map(player => {
+                            const count =
+                              gameStats[player.id]?.boardVisits.find(
+                                v => v.spaceId === row.spaceId
+                              )?.count ?? 0
+                            const isTopPlayer =
+                              count > 0 && count === maxBoardVisitsPerPlayer.get(player.id)
+                            return (
+                              <td
+                                key={player.id}
+                                className={
+                                  isTopPlayer
+                                    ? 'endgame-analytics-table__cell--top-player'
+                                    : undefined
+                                }
+                                style={
+                                  isTopPlayer
+                                    ? ({
+                                        '--top-player-color': playerColorHex(player.color),
+                                      } as React.CSSProperties)
+                                    : undefined
+                                }
+                              >
+                                {count > 0 ? count : '—'}
+                              </td>
+                            )
+                          })}
+                        </tr>
+                      )
+                    })
                   )}
                 </tbody>
               </table>

@@ -161,42 +161,19 @@
   outline: none;
 }
 
-/* Analytics button in the final-standings row (and birdseye final banner). */
-.turn-history-endgame-analytics-btn {
-  align-self: flex-start;
-  padding: 6px 12px;
-  border: 1px solid var(--setup-modal-line);
-  background: var(--setup-modal-bg);
-  color: var(--setup-modal-text);
-  border-radius: var(--setup-modal-control-radius);
-  font-family: inherit;
-  font-size: 0.8rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  cursor: pointer;
-}
-
-.turn-history-endgame-analytics-btn:hover,
-.turn-history-endgame-analytics-btn:focus-visible {
-  background: var(--setup-modal-hover);
-  outline: none;
-}
-
-.turn-history-final-standings-actions {
-  display: flex;
-  justify-content: flex-end;
-}
-
-/* Final standings box inside the final-standings history row (max half the panel height). */
+/* Final standings box inside the final-standings history row. */
 .turn-history-final-standings {
-  max-height: 50vh;
-  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  max-height: 60vh;
+  overflow: hidden;
   margin-bottom: 8px;
 }
 
 .turn-history-final-standings .endgame-standings {
   margin-bottom: 0;
+  overflow-y: auto;
+  min-height: 0;
 }
 
 /* Narrow panel: let the leader line and stats wrap instead of a 5-col grid. */
@@ -442,7 +419,8 @@
 }
 
 .turn-history-icon-btn--details,
-.turn-history-icon-btn--theme {
+.turn-history-icon-btn--theme,
+.turn-history-icon-btn--analytics {
   background: var(--chrome-accent-subtle);
   color: var(--chrome-text-strong);
   border: 1px solid var(--chrome-border-accent);
@@ -455,7 +433,8 @@
 }
 
 .turn-history-icon-btn--details:hover,
-.turn-history-icon-btn--theme:hover {
+.turn-history-icon-btn--theme:hover,
+.turn-history-icon-btn--analytics:hover {
   background: var(--chrome-accent-hover);
   border-color: var(--chrome-border-accent-strong);
 }

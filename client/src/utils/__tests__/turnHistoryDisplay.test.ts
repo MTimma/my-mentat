@@ -18,6 +18,7 @@ import {
   groupBirdseyeHistoryRounds,
   isMetaHistoryEntry,
   isRoundStartHistoryEntry,
+  isGamePastSetup,
 } from '../turnHistoryDisplay'
 import { BOARD_SPACES } from '../../data/boardSpaces'
 
@@ -33,6 +34,37 @@ describe('turnHistoryDisplay', () => {
     expect(isMetaHistoryEntry(row({ historyEntryKind: 'conflict-rewards' }))).toBe(true)
     expect(isMetaHistoryEntry(row({ historyEntryKind: 'endgame' }))).toBe(true)
     expect(isMetaHistoryEntry(row({ phase: GamePhase.PLAYER_TURNS }))).toBe(false)
+  })
+
+  it('isGamePastSetup is false during setup and true once turns exist', () => {
+    expect(isGamePastSetup(row({ phase: GamePhase.ROUND_START, history: [] }))).toBe(false)
+    expect(
+      isGamePastSetup(
+        row({ phase: GamePhase.ROUND_START, history: [row({ historyEntryKind: 'setup' })] })
+      )
+    ).toBe(false)
+    expect(
+      isGamePastSetup(
+        row({ phase: GamePhase.PLAYER_TURNS, history: [row({ historyEntryKind: 'setup' })] })
+      )
+    ).toBe(true)
+    expect(
+      isGamePastSetup(
+        row({
+          phase: GamePhase.ROUND_START,
+          history: [row({ historyEntryKind: 'setup' }), row({ historyEntryKind: 'round-start' })],
+        })
+      )
+    ).toBe(true)
+    expect(
+      isGamePastSetup(
+        row({
+          phase: GamePhase.PLAYER_TURNS,
+          history: [row({ historyEntryKind: 'setup' })],
+          sandboxSetup: true,
+        })
+      )
+    ).toBe(false)
   })
 
   it('labels a resolved endgame as final standing instead of a live turn', () => {

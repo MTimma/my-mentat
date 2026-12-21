@@ -3,7 +3,7 @@ import { BOARD_SPACES } from '../../data/boardSpaces'
 import { getFreshDefaultGameState } from '../../components/GameContext/GameContext'
 import { makePlayer } from '../../components/GameContext/__tests__/_helpers'
 import { TurnType } from '../../types/GameTypes'
-import { buildEndgameGameStatistics } from '../endgameAnalytics'
+import { buildEndgameAnalytics, buildEndgameGameStatistics } from '../endgameAnalytics'
 
 describe('buildEndgameGameStatistics', () => {
   it('aggregates agent plays, board visits, and reveal acquisitions from history', () => {
@@ -52,5 +52,41 @@ describe('buildEndgameGameStatistics', () => {
     expect(stats[0].boardVisits[0]?.spaceName).toBe('Wealth')
     expect(stats[0].cardsAcquired.some(c => c.cardName === 'Acquired Card')).toBe(true)
     expect(stats[0].cardsRevealed.some(c => c.cardName === 'Played Card')).toBe(true)
+  })
+})
+
+describe('buildEndgameAnalytics', () => {
+  it('numbers player turns without counting meta rows', () => {
+    const current = getFreshDefaultGameState()
+    const players = [makePlayer(0), makePlayer(1)]
+    const base = { ...current, players, history: [] as typeof current.history }
+    const history = [
+      { ...base, historyEntryKind: 'setup' as const, currentRound: 1 },
+      { ...base, historyEntryKind: 'round-start' as const, currentRound: 1 },
+      { ...base, currentRound: 1, currTurn: { playerId: 0, type: TurnType.ACTION } },
+      { ...base, currentRound: 1, currTurn: { playerId: 1, type: TurnType.ACTION } },
+      { ...base, historyEntryKind: 'combat' as const, currentRound: 1 },
+      { ...base, historyEntryKind: 'conflict-rewards' as const, currentRound: 1 },
+      { ...base, historyEntryKind: 'round-start' as const, currentRound: 2 },
+      { ...base, currentRound: 2, currTurn: { playerId: 0, type: TurnType.REVEAL } },
+    ]
+
+    const points = buildEndgameAnalytics(history, { ...base, currentRound: 2 })
+
+    expect(points.map(point => point.playerTurnNumber)).toEqual([
+      null,
+      null,
+      1,
+      2,
+      null,
+      null,
+      null,
+      3,
+      4,
+    ])
+    expect(points[2].label).toBe('Agent · T1')
+    expect(points[3].label).toBe('Agent · T2')
+    expect(points[7].label).toBe('Reveal · T3')
+    expect(points[8].label).toBe('Current')
   })
 })

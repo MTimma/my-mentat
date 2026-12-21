@@ -2474,13 +2474,15 @@
 }
 
 .birdseye-turn-history__undo,
-.birdseye-turn-history__debug {
+.birdseye-turn-history__debug,
+.birdseye-turn-history__analytics {
   width: 24px;
   height: 24px;
 }
 
 .birdseye-turn-history__undo .turn-history-action-icon--undo,
-.birdseye-turn-history__debug .turn-history-action-icon {
+.birdseye-turn-history__debug .turn-history-action-icon,
+.birdseye-turn-history__analytics .turn-history-action-icon {
   width: 14px;
   height: 14px;
 }
@@ -2496,7 +2498,8 @@
 }
 
 .birdseye-turn-history__undo.turn-history-icon-btn,
-.birdseye-turn-history__debug.turn-history-icon-btn {
+.birdseye-turn-history__debug.turn-history-icon-btn,
+.birdseye-turn-history__analytics.turn-history-icon-btn {
   border-radius: 0;
 }
 
@@ -2741,13 +2744,6 @@ button.birdseye-turn-history__cell {
 
 .birdseye-turn-history__banner--preview:not(.birdseye-turn-history__banner--viewing) {
   opacity: 0.55;
-}
-
-/* Analytics button under the final-standings banner. */
-.birdseye-turn-history__final-actions {
-  display: flex;
-  justify-content: flex-end;
-  padding: 0.25rem 0.4rem;
 }
 
 .birdseye-turn-history__played,

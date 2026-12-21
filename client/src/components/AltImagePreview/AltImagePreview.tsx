@@ -143,7 +143,15 @@ function openModalDialog(): Element | null {
  */
 function isBehindOpenModal(el: Element): boolean {
   const modal = openModalDialog()
-  return modal != null && !modal.contains(el)
+  if (!modal || modal.contains(el)) return false
+  // The analytics panel is a side sheet: keep the image board zoomable behind it.
+  if (
+    modal.classList.contains('endgame-analytics-overlay') &&
+    el.closest('[data-alt-preview-behind-modal="true"]')
+  ) {
+    return false
+  }
+  return true
 }
 
 function setAltPreviewHeld(held: boolean) {

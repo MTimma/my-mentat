@@ -27,6 +27,7 @@ import {
   getLivePlayerTurnNumber,
   getPlayerTurnNumber,
   isCombatIntrigueHistoryEntry,
+  isGamePastSetup,
   getRoundStartLabel,
   getTurnActionLabel,
   isLegacyCombinedCombatHistoryEntry,
@@ -61,6 +62,7 @@ import {
 import SetupSnapshotPreview from './SetupSnapshotPreview/SetupSnapshotPreview'
 import TurnGainsDisplay from './TurnGainsDisplay/TurnGainsDisplay'
 import { EndgameStandings } from './EndgameOverlay/EndgameStandings'
+import { EndgameAnalyticsButton } from './EndgameOverlay/EndgameAnalyticsButton'
 import { type LoadSaveFn } from '../api/gamesApi'
 import TurnHistoryNav from './TurnHistoryNav/TurnHistoryNav'
 import { TurnHistoryUndoButton } from './TurnHistoryUndoButton'
@@ -667,20 +669,6 @@ const TurnHistory: React.FC<TurnHistoryProps> = ({
               .join(', ')}
           </div>
         ) : null}
-        {isFinalStandingsEntry && onOpenEndgameAnalytics ? (
-          <div className="turn-history-final-standings-actions">
-            <button
-              type="button"
-              className="turn-history-endgame-analytics-btn"
-              onClick={event => {
-                event.stopPropagation()
-                onOpenEndgameAnalytics()
-              }}
-            >
-              Analytics
-            </button>
-          </div>
-        ) : null}
         {showHistoryGains && otherPlayerGains.length > 0 && renderOtherPlayerGains(turn)}
         {showHistoryGains && showRevealGains && revealStats && (
           <div className="turn-history-reveal-stats">
@@ -950,6 +938,9 @@ const TurnHistory: React.FC<TurnHistoryProps> = ({
           undoTitle={undoTitle}
           undoAriaLabel={undoAriaLabel}
         />
+        {onOpenEndgameAnalytics && isGamePastSetup(currentGameState) ? (
+          <EndgameAnalyticsButton onClick={onOpenEndgameAnalytics} />
+        ) : null}
 
         {/* {onOpenPlayerOverview && (
           <button

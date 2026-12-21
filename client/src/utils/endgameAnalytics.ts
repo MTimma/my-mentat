@@ -3,7 +3,8 @@ import { intrigueCards } from '../services/IntrigueDeckService'
 import type { Card, GameState, IntrigueCard } from '../types/GameTypes'
 import { TurnType } from '../types/GameTypes'
 import { getTotalVictoryPoints } from './influenceVictoryPoints'
-import { getAcquiredCardsForTurn, getRevealTurnStats, resolveCardInSnapshot } from './revealTurnStats'
+import { getRevealTurnStats, resolveCardInSnapshot } from './revealTurnStats'
+import { getLivePlayerTurnNumber, getPlayerTurnNumber, isCombatIntrigueHistoryEntry } from './turnHistoryDisplay'
 
 export interface PlayerResourceSnapshot {
   playerId: number
@@ -20,6 +21,10 @@ export interface EndgameAnalyticsPoint {
   index: number
   label: string
   kind: EndgameAnalyticsKind
+  /** Round number for this snapshot (used for round labels on dense charts). */
+  round: number
+  /** 1-based player turn number, or null for meta rows (setup, round start, combat, etc.). */
+  playerTurnNumber: number | null
   players: PlayerResourceSnapshot[]
 }
 
@@ -67,14 +72,22 @@ function snapshotPlayers(state: GameState): PlayerResourceSnapshot[] {
   }))
 }
 
-function labelForHistoryEntry(entry: GameState, index: number): string {
+function labelForHistoryEntry(
+  entry: GameState,
+  index: number,
+  playerTurnNumber: number | null
+): string {
   if (entry.historyEntryKind === 'setup') return 'Setup'
   if (entry.historyEntryKind === 'combat') return `Combat (R${entry.currentRound})`
+  if (entry.historyEntryKind === 'conflict-rewards') return 'Conflict rewards'
   if (entry.historyEntryKind === 'endgame') return 'Endgame'
+  if (entry.historyEntryKind === 'final-standings') return 'Final standing'
   if (entry.historyEntryKind === 'round-start') return `Round ${entry.currentRound}`
-  if (entry.currTurn?.type === TurnType.REVEAL) return `Reveal · T${index}`
-  if (entry.currTurn?.type === TurnType.ACTION) return `Agent · T${index}`
-  return `Turn ${index}`
+  if (isCombatIntrigueHistoryEntry(entry)) return 'Combat intrigue'
+  const turnLabel = playerTurnNumber != null ? `T${playerTurnNumber}` : `T${index}`
+  if (entry.currTurn?.type === TurnType.REVEAL) return `Reveal · ${turnLabel}`
+  if (entry.currTurn?.type === TurnType.ACTION) return `Agent · ${turnLabel}`
+  return `Turn ${playerTurnNumber ?? index}`
 }
 
 function kindForHistoryEntry(entry: GameState): EndgameAnalyticsKind {
@@ -89,17 +102,27 @@ export function buildEndgameAnalytics(
   history: GameState[],
   current: GameState
 ): EndgameAnalyticsPoint[] {
-  const points: EndgameAnalyticsPoint[] = history.map((entry, index) => ({
-    index,
-    label: labelForHistoryEntry(entry, index),
-    kind: kindForHistoryEntry(entry),
-    players: snapshotPlayers(entry),
-  }))
+  const points: EndgameAnalyticsPoint[] = history.map((entry, index) => {
+    const playerTurnNumber = getPlayerTurnNumber(history, index)
+    return {
+      index,
+      label: labelForHistoryEntry(entry, index, playerTurnNumber),
+      kind: kindForHistoryEntry(entry),
+      round: entry.currentRound,
+      playerTurnNumber,
+      players: snapshotPlayers(entry),
+    }
+  })
 
   points.push({
     index: history.length,
     label: current.endgameWinners?.length ? 'Final' : 'Current',
     kind: 'current',
+    round: current.currentRound,
+    playerTurnNumber: getLivePlayerTurnNumber(
+      history,
+      current.playerTurnNumberOffset ?? 0
+    ),
     players: snapshotPlayers(current),
   })
 

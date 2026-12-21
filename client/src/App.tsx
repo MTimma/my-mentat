@@ -43,6 +43,7 @@ import {
 import { getRemainingDeploySlots } from './utils/dreadnoughtLifecycle'
 import { getRemainingTroopDeploySlots } from './utils/troops'
 import EndgameAnalyticsModal from './components/EndgameOverlay/EndgameAnalyticsModal'
+import type { EndgameAnalyticsSection } from './utils/endgameAnalytics'
 import CardSearch from './components/CardSearch/CardSearch'
 import { mergeEndgameHistoryRow } from './utils/endgameHistoryDisplay'
 import { isEndgameHistoryEntry } from './utils/turnGainsDisplay'
@@ -113,6 +114,7 @@ import {
   getLivePlayerTurnNumber,
   getPlayerTurnNumber,
   isCombatIntrigueHistoryEntry,
+  isGamePastSetup,
   isPlayerTurnHistoryEntry,
 } from './utils/turnHistoryDisplay'
 import {
@@ -204,6 +206,8 @@ const GameContent = ({
   const [deployEdit, setDeployEdit] = useState<DeployEditSession | null>(null)
   /** Endgame analytics panel (covers the right side). */
   const [isEndgameAnalyticsOpen, setIsEndgameAnalyticsOpen] = useState(false)
+  /** Analytics section — Board Visits also renders a heatmap on the live board. */
+  const [analyticsSection, setAnalyticsSection] = useState<EndgameAnalyticsSection>('resources')
   /** Endgame: player whose intrigue reveal picker is open. */
   const [endgamePickerPlayerId, setEndgamePickerPlayerId] = useState<number | null>(null)
 
@@ -234,6 +238,18 @@ const GameContent = ({
       typeof window !== 'undefined' &&
       window.matchMedia(DESKTOP_PLAY_LAYOUT_MQ).matches
   )
+
+  /** Analytics chart point → close the panel and jump to that turn in history. */
+  const handleAnalyticsSelectTurn = useCallback(
+    (turnIndex: number) => {
+      setIsEndgameAnalyticsOpen(false)
+      if (!isDockedHistoryLayout) {
+        setIsTurnHistoryOpen(true)
+      }
+      goToTurn(turnIndex)
+    },
+    [goToTurn, isDockedHistoryLayout]
+  )
   const [desktopPlayAreaLayout, setDesktopPlayAreaLayout] = useState<DesktopPlayAreaLayout>(
     readDesktopPlayAreaLayout
   )
@@ -258,13 +274,20 @@ const GameContent = ({
     setMemnonHighCouncilRewardId(null)
   }, [gameState.activePlayerId])
 
-  // Close the endgame analytics panel when the game leaves the endgame.
+  // Close the endgame intrigue picker when the game leaves the endgame.
   useEffect(() => {
     if (gameState.phase !== GamePhase.END_GAME) {
-      setIsEndgameAnalyticsOpen(false)
       setEndgamePickerPlayerId(null)
     }
   }, [gameState.phase])
+
+  // Close the analytics panel when the game returns to setup.
+  const gamePastSetup = isGamePastSetup(gameState)
+  useEffect(() => {
+    if (!gamePastSetup) {
+      setIsEndgameAnalyticsOpen(false)
+    }
+  }, [gamePastSetup])
 
   useEffect(() => {
     const phoneMq = window.matchMedia('(max-width: 600px)')
@@ -2239,6 +2262,9 @@ const GameContent = ({
           onRevealEndgameIntrigue={handleOpenEndgamePicker}
           onConfirmEndgameReveal={handleConfirmEndgameReveal}
           onOpenEndgameAnalytics={() => setIsEndgameAnalyticsOpen(true)}
+          boardVisitHeatmapState={
+            isEndgameAnalyticsOpen && analyticsSection === 'board-visits' ? gameState : null
+          }
           desertAmbush={desertAmbushRetreat}
           testOfHumanity={
             humanityPromptOpen
@@ -2315,6 +2341,8 @@ const GameContent = ({
       desertAmbushRetreat,
       handleOpenEndgamePicker,
       handleConfirmEndgameReveal,
+      isEndgameAnalyticsOpen,
+      analyticsSection,
     ]
   )
 
@@ -3015,6 +3043,9 @@ const GameContent = ({
         gameName={gameTitle}
         isVisible={isEndgameAnalyticsOpen}
         onClose={() => setIsEndgameAnalyticsOpen(false)}
+        onSelectTurn={handleAnalyticsSelectTurn}
+        section={analyticsSection}
+        onSectionChange={setAnalyticsSection}
       />
       <UndoConfirmDialog
         isOpen={undoToSetup || undoTargetIndex !== null}

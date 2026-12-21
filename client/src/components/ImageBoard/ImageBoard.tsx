@@ -72,6 +72,7 @@ import BoardDecksModal from './BoardDecksModal'
 import type { InfluenceBoardMode } from '../../utils/influenceBoardChoice'
 import SellMelangePopup from '../SellMelangePopup/SellMelangePopup'
 import BoardAgentFigure from '../AgentIcon/AgentIcon'
+import BoardVisitHeatmapOverlay from './BoardVisitHeatmapOverlay'
 import ControlMarkerIcon from '../ControlMarkerIcon/ControlMarkerIcon'
 import DreadnoughtIcon from '../DreadnoughtIcon/DreadnoughtIcon'
 import { canPlaceDespiteOccupancy } from '../../data/leaderAbilities/helenaUnblockedAgents'
@@ -245,6 +246,8 @@ interface ImageBoardProps {
   onConfirmEndgameReveal?: (playerId: number) => void
   /** Endgame: open the analytics panel (covers the right side). */
   onOpenEndgameAnalytics?: () => void
+  /** Live state for the board-visit heatmap overlay (analytics modal on Board Visits). */
+  boardVisitHeatmapState?: GameState | null
 }
 
 const FACTIONS: FactionType[] = [
@@ -331,6 +334,7 @@ const ImageBoard: React.FC<ImageBoardProps> = ({
   onRevealEndgameIntrigue,
   onConfirmEndgameReveal,
   onOpenEndgameAnalytics,
+  boardVisitHeatmapState = null,
 }) => {
   const boardMediaRef = useRef<HTMLDivElement>(null)
   const boardStageRef = useRef<HTMLDivElement>(null)
@@ -828,6 +832,9 @@ const ImageBoard: React.FC<ImageBoardProps> = ({
           ) : null}
 
           <div className="image-board__overlay">
+          {boardVisitHeatmapState ? (
+            <BoardVisitHeatmapOverlay gameState={boardVisitHeatmapState} />
+          ) : null}
           <button
             type="button"
             className="sandbox-session-bar__btn image-board__board-decks-btn"
@@ -1693,7 +1700,7 @@ const ImageBoard: React.FC<ImageBoardProps> = ({
   )
 
   return (
-    <div className={rootClass}>
+    <div className={rootClass} data-alt-preview-behind-modal="true">
       {placementPrompt ? (
         <div className="image-board__placement-prompt" role="status" aria-live="polite">
           {placementPrompt}

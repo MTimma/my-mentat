@@ -83,6 +83,13 @@ export function getLivePlayerTurnNumber(turns: GameState[], offset = 0): number 
   return countPlayerTurns(turns) + 1 + Math.max(0, offset)
 }
 
+/** True once setup is committed and the game has at least one playable turn. */
+export function isGamePastSetup(state: GameState): boolean {
+  if (state.sandboxSetup) return false
+  if (state.history.length === 0) return false
+  return state.phase !== GamePhase.ROUND_START || state.history.length > 1
+}
+
 /** Round label for play chrome; null when the position is imaginary (no round shown). */
 export function getDisplayRound(state: GameState): number | null {
   if (state.hideRoundLabel) return null

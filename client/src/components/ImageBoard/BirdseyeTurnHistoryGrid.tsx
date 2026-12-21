@@ -10,6 +10,7 @@ import {
   useTurnHistoryEdit,
 } from '../TurnHistoryEditButton'
 import { TurnHistoryDebugButton } from '../TurnHistoryDebugButton'
+import { EndgameAnalyticsButton } from '../EndgameOverlay/EndgameAnalyticsButton'
 import {
   birdseyeRoundGroupContainsIndex,
   buildBirdseyeTurnHistoryGrid,
@@ -18,6 +19,7 @@ import {
   getBirdseyeHistoryCellParts,
   getHistoryRowLabel,
   groupBirdseyeHistoryRounds,
+  isGamePastSetup,
   type BirdseyeHistoryCell,
 } from '../../utils/turnHistoryDisplay'
 import { BirdseyeLaneScrollbar, useScrollOverflowFades } from './CombatSeatTurnChrome'
@@ -301,6 +303,12 @@ export function BirdseyeTurnHistoryGrid({
               {expanded ? <CollapseHistoryIcon /> : <ExpandHistoryIcon />}
             </button>
           ) : null}
+          {onOpenEndgameAnalytics && isGamePastSetup(gameState) ? (
+            <EndgameAnalyticsButton variant="axes"
+              className="birdseye-turn-history__analytics"
+              onClick={onOpenEndgameAnalytics}
+            />
+          ) : null}
           {undo ? (
             <TurnHistoryUndoButton
               className="birdseye-turn-history__undo"
@@ -358,20 +366,6 @@ export function BirdseyeTurnHistoryGrid({
                       >
                         {banner.label}
                       </button>
-                      {banner.kind === 'final-standings' && onOpenEndgameAnalytics ? (
-                        <div className="birdseye-turn-history__final-actions">
-                          <button
-                            type="button"
-                            className="turn-history-endgame-analytics-btn"
-                            onClick={event => {
-                              event.stopPropagation()
-                              onOpenEndgameAnalytics()
-                            }}
-                          >
-                            Analytics
-                          </button>
-                        </div>
-                      ) : null}
                     </React.Fragment>
                   )
                 }

@@ -1,6 +1,8 @@
 import type { GameState, Player } from '../../types/GameTypes'
 import { getLeaderIconPath, getLeaderImage } from '../../data/leaders'
 import { buildEndgameStandings } from '../../utils/endgameStandings'
+import { playerColorHex } from '../../utils/playerColors'
+import { withImageZoomHint } from '../AltImagePreview/imageZoomHint'
 import './EndgameOverlay.css'
 
 export { buildEndgameStandings }
@@ -17,6 +19,7 @@ export function EndgameLeaderAvatar({
 }) {
   const portrait = getLeaderImage(player.leader.name)
   const icon = getLeaderIconPath(player.leader.name)
+  const previewSrc = portrait ?? icon
 
   if (variant === 'portrait' && portrait) {
     return (
@@ -25,6 +28,8 @@ export function EndgameLeaderAvatar({
         alt={player.leader.name}
         className={`endgame-leader-portrait ${className}`.trim()}
         draggable={false}
+        title={withImageZoomHint(player.leader.name)}
+        data-preview-src={previewSrc}
       />
     )
   }
@@ -36,7 +41,9 @@ export function EndgameLeaderAvatar({
         alt=""
         className={`endgame-leader-icon ${className}`.trim()}
         draggable={false}
-        title={player.leader.name}
+        title={withImageZoomHint(player.leader.name)}
+        data-preview-src={previewSrc}
+        style={{ borderColor: playerColorHex(player.color) }}
       />
     )
   }
