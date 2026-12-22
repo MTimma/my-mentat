@@ -358,7 +358,10 @@ export function applyUnloadRevealEffects(
         removableTroops: 0,
         troopsDeployedToConflict: 0,
         troopsRetreatedFromConflict: 0,
-        gainsStartIndex: state.gains.length,
+        // An unload can fire before the turn's card is played (e.g. a tech activation
+        // discards a card at the start of the turn). The turn's gains begin at the
+        // start of the reset gains array, so keep earlier pre-card gains in scope.
+        gainsStartIndex: 0,
         persuasionCount: persuasionDelta,
         gainedEffects: [],
         acquiredCards: [],

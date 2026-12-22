@@ -5712,11 +5712,15 @@ function gameReducerInternal(state: GameState, action: GameAction): GameState {
       if (!card) return state
       // Create or update the current turn
       const isContinuingTurn = state.currTurn?.playerId === playerId
-      const cardChanged = isContinuingTurn && state.currTurn?.cardId !== cardId
-      const gainsStartIndex =
-        isContinuingTurn && !cardChanged
+
+      const previousCardId = state.currTurn?.cardId
+      const cardChanged =
+        isContinuingTurn && previousCardId != null && previousCardId !== cardId
+      const gainsStartIndex = cardChanged
+        ? state.gains.length
+        : isContinuingTurn
           ? state.currTurn!.gainsStartIndex ?? state.gains.length
-          : state.gains.length
+          : 0
       const currentTurn: GameTurn = isContinuingTurn
         ? {
             ...state.currTurn!,
@@ -5748,7 +5752,7 @@ function gameReducerInternal(state: GameState, action: GameAction): GameState {
             removableTroops: 0,
             troopsDeployedToConflict: 0,
             troopsRetreatedFromConflict: 0,
-            gainsStartIndex: state.gains.length,
+            gainsStartIndex,
             persuasionCount: 0,
             gainedEffects: [],
             acquiredCards: [],
@@ -5858,16 +5862,7 @@ function gameReducerInternal(state: GameState, action: GameAction): GameState {
       ) {
         return state
       }
-      const priorSpaceId = newState.currTurn?.agentSpaceId
-      const isReplacingPlacement =
-        priorSpaceId != null && priorSpaceId !== spaceId
-      const turnGainsStart = newState.currTurn?.gainsStartIndex ?? newState.gains.length
-      const updatedGains: Gain[] = isReplacingPlacement
-        ? newState.gains.slice(0, turnGainsStart)
-        : [...newState.gains]
-      const placementGainsStartIndex = isReplacingPlacement
-        ? updatedGains.length
-        : (newState.currTurn?.gainsStartIndex ?? updatedGains.length)
+      const updatedGains: Gain[] = [...newState.gains]
       const updatedPlayers: Player[] = [...newState.players]
       let currPlayer: Player = {...updatedPlayers.find(p => p.id === playerId)} as Player
       const selectedDeckIndex =
@@ -5898,7 +5893,7 @@ function gameReducerInternal(state: GameState, action: GameAction): GameState {
         troopsRetreatedFromConflict: 0,
         effectRetreatAllowance: 0,
         effectRetreatsUsed: 0,
-        gainsStartIndex: placementGainsStartIndex,
+        gainsStartIndex: newState.currTurn?.gainsStartIndex ?? 0,
         persuasionCount: 0,
         gainedEffects: [],
         acquiredCards: newState.currTurn?.acquiredCards ?? [],
@@ -6688,7 +6683,7 @@ function gameReducerInternal(state: GameState, action: GameAction): GameState {
             removableTroops: 0,
             troopsDeployedToConflict: 0,
             troopsRetreatedFromConflict: 0,
-            gainsStartIndex: state.gains.length,
+            gainsStartIndex: tempCurrTurn.gainsStartIndex,
             persuasionCount: persuasionCount,
             gainedEffects: [],//TODO is this used?
             acquiredCards: [],
