@@ -14,6 +14,8 @@ interface EndgameResourceChartProps {
   metricLabel: string
   /** Jump to the matching row in turn history. */
   onSelectTurn?: (turnIndex: number) => void
+  /** Turn currently being viewed/active; shown as the default hover state. */
+  activeTurnIndex?: number | null
 }
 
 const VIEW_H = 320
@@ -50,6 +52,7 @@ const EndgameResourceChart: React.FC<EndgameResourceChartProps> = ({
   metric,
   metricLabel,
   onSelectTurn,
+  activeTurnIndex,
 }) => {
   const [hoveredTurnIndex, setHoveredTurnIndex] = useState<number | null>(null)
   const [plotWidth, setPlotWidth] = useState(800)
@@ -59,7 +62,7 @@ const EndgameResourceChart: React.FC<EndgameResourceChartProps> = ({
   useLayoutEffect(() => {
     const el = plotRef.current
     if (!el) return
-    const update = () => setPlotWidth(Math.max(240, el.clientWidth))
+    const update = () => setPlotWidth(Math.max(160, el.clientWidth))
     update()
     if (typeof ResizeObserver === 'undefined') return
     const observer = new ResizeObserver(update)
@@ -114,7 +117,8 @@ const EndgameResourceChart: React.FC<EndgameResourceChartProps> = ({
     }
 
     if (!roundLabelsOnly) {
-      const step = Math.max(1, Math.ceil(points.length / 10))
+      const maxLabels = Math.max(3, Math.floor(plotW / 36))
+      const step = Math.max(1, Math.ceil(points.length / maxLabels))
       points.forEach((_, index) => {
         if (isEndgameBeforeFinal(index) || isFinalStandingBeforeCurrent(index)) return
         if (index % step === 0 || index === points.length - 1) indices.add(index)
@@ -144,7 +148,7 @@ const EndgameResourceChart: React.FC<EndgameResourceChartProps> = ({
       }
     })
     return indices
-  }, [points, roundLabelsOnly])
+  }, [points, roundLabelsOnly, plotW])
 
   /** Full-height vertical band for one turn, so the whole column is clickable. */
   const columnBounds = (index: number) => {
@@ -155,11 +159,18 @@ const EndgameResourceChart: React.FC<EndgameResourceChartProps> = ({
     return { left, width: Math.max(1, right - left) }
   }
 
-  const hoveredTurn = hoveredTurnIndex != null ? points[hoveredTurnIndex] : null
+  const activePointIndex = useMemo(() => {
+    if (activeTurnIndex == null) return points.length - 1
+    const found = points.findIndex(point => point.index === activeTurnIndex)
+    return found >= 0 ? found : points.length - 1
+  }, [activeTurnIndex, points])
 
-  const tooltip = hoveredTurnIndex != null && hoveredTurn
+  const displayTurnIndex = hoveredTurnIndex ?? activePointIndex
+  const displayTurn = displayTurnIndex != null ? points[displayTurnIndex] : null
+
+  const tooltip = displayTurnIndex != null && displayTurn
     ? (() => {
-        const x = xFor(hoveredTurnIndex)
+        const x = xFor(displayTurnIndex)
         return {
           left: (x / plotWidth) * 100,
           top: (PAD.top / VIEW_H) * 100,
@@ -254,10 +265,10 @@ const EndgameResourceChart: React.FC<EndgameResourceChartProps> = ({
             )
           })}
 
-          {hoveredTurnIndex != null ? (
+          {displayTurnIndex != null ? (
             <line
-              x1={xFor(hoveredTurnIndex)}
-              x2={xFor(hoveredTurnIndex)}
+              x1={xFor(displayTurnIndex)}
+              x2={xFor(displayTurnIndex)}
               y1={PAD.top}
               y2={PAD.top + plotH}
               className="endgame-resource-chart__guide"
@@ -298,7 +309,7 @@ const EndgameResourceChart: React.FC<EndgameResourceChartProps> = ({
           })}
         </svg>
 
-        {tooltip && hoveredTurn && hoveredTurnIndex != null ? (
+        {tooltip && displayTurn && displayTurnIndex != null ? (
           <div
             className="endgame-resource-chart__tooltip"
             style={{
@@ -308,7 +319,7 @@ const EndgameResourceChart: React.FC<EndgameResourceChartProps> = ({
             }}
           >
             <span className="endgame-resource-chart__tooltip-turn">
-              {hoveredTurn.label}
+              {displayTurn.label}
             </span>
             {series.map(({ player, color, values }) => (
               <span key={player.id} className="endgame-resource-chart__tooltip-player">
@@ -317,8 +328,7 @@ const EndgameResourceChart: React.FC<EndgameResourceChartProps> = ({
                   style={{ background: color }}
                   aria-hidden="true"
                 />
-                {player.leader.name}
-                <strong>{values[hoveredTurnIndex]}</strong>
+                <strong>{values[displayTurnIndex]}</strong>
               </span>
             ))}
             
@@ -327,7 +337,7 @@ const EndgameResourceChart: React.FC<EndgameResourceChartProps> = ({
       </div>
 
       <p className="endgame-resource-chart__note">
-        {'Press a turn to jump to it!'}
+        {'Press on a turn to jump to it!'}
       </p>
     </div>
   )

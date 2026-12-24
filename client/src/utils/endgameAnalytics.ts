@@ -13,6 +13,10 @@ export interface PlayerResourceSnapshot {
   solari: number
   water: number
   troops: number
+  /** Intrigue cards currently in hand. */
+  intrigue: number
+  /** Deck + discard size (trashed cards excluded). */
+  deckSize: number
 }
 
 export type EndgameAnalyticsKind = 'setup' | 'turn' | 'combat' | 'endgame' | 'current'
@@ -69,6 +73,8 @@ function snapshotPlayers(state: GameState): PlayerResourceSnapshot[] {
     solari: p.solari,
     water: p.water,
     troops: p.troops,
+    intrigue: p.intrigueCount,
+    deckSize: p.deck.length + p.discardPile.length + p.playArea.length,
   }))
 }
 
@@ -129,14 +135,26 @@ export function buildEndgameAnalytics(
   return points
 }
 
-export type EndgameResourceMetric = 'vp' | 'spice' | 'solari' | 'water' | 'troops'
+export type EndgameResourceMetric =
+  | 'vp'
+  | 'spice'
+  | 'solari'
+  | 'water'
+  | 'troops'
+  | 'intrigue'
+  | 'deckSize'
 
-export const ENDGAME_RESOURCE_METRICS: Array<{ key: EndgameResourceMetric; label: string }> = [
-  { key: 'vp', label: 'Victory Points' },
-  { key: 'spice', label: 'Spice' },
-  { key: 'solari', label: 'Solari' },
-  { key: 'water', label: 'Water' },
-  { key: 'troops', label: 'Garrison Troops' },
+export const ENDGAME_RESOURCE_METRICS: Array<{
+  key: EndgameResourceMetric
+  label: string
+  icon: string
+}> = [
+  { key: 'vp', label: 'Victory Points', icon: '/icon/vp.png' },
+  { key: 'spice', label: 'Spice', icon: '/icon/spice.png' },
+  { key: 'solari', label: 'Solari', icon: '/icon/solari.png' },
+  { key: 'water', label: 'Water', icon: '/icon/water.png' },
+  { key: 'intrigue', label: 'Intrigue Cards (Hand)', icon: '/icon/intrigue.png' },
+  { key: 'deckSize', label: 'Deck Size (Deck + Discard + Play Area)', icon: '/icon/draw.png' },
 ]
 
 export type EndgameAnalyticsSection =
@@ -150,9 +168,9 @@ export type EndgameAnalyticsSection =
 export const ENDGAME_ANALYTICS_SECTIONS: Array<{ key: EndgameAnalyticsSection; label: string }> = [
   { key: 'resources', label: 'Resources' },
   { key: 'decks', label: 'Decks' },
-  { key: 'intrigues', label: 'Intrigues' },
   { key: 'card-plays', label: 'Card Plays' },
   { key: 'acquire-reveal', label: 'Acquire / Reveal' },
+  { key: 'intrigues', label: 'Intrigues' },
   { key: 'board-visits', label: 'Board Visits' },
 ]
 
@@ -171,13 +189,16 @@ function emptyPlayerStats(playerId: number): PlayerGameStatistics {
   }
 }
 
-function incrementCardStat(map: Map<number, NamedCardStat>, card: Card) {
-  const existing = map.get(card.id)
+function incrementCardStat(map: Map<string, NamedCardStat>, card: Card) {
+  // Physical copies of the same card have different ids; group by name so they
+  // count together in the analytics sections.
+  const key = card.name
+  const existing = map.get(key)
   if (existing) {
     existing.count += 1
     return
   }
-  map.set(card.id, {
+  map.set(key, {
     cardId: card.id,
     cardName: card.name,
     image: card.image,
@@ -207,7 +228,7 @@ function resolveIntrigueInSnapshot(state: GameState, cardId: number): IntrigueCa
   )
 }
 
-function sortedCardStats(map: Map<number, NamedCardStat>): NamedCardStat[] {
+function sortedCardStats(map: Map<string, NamedCardStat>): NamedCardStat[] {
   return [...map.values()].sort((a, b) => b.count - a.count || a.cardName.localeCompare(b.cardName))
 }
 
@@ -226,10 +247,10 @@ export function buildEndgameGameStatistics(
   current: GameState
 ): Record<number, PlayerGameStatistics> {
   const stats: Record<number, PlayerGameStatistics> = {}
-  const playedMaps: Record<number, Map<number, NamedCardStat>> = {}
-  const revealedMaps: Record<number, Map<number, NamedCardStat>> = {}
-  const acquiredMaps: Record<number, Map<number, NamedCardStat>> = {}
-  const intrigueMaps: Record<number, Map<number, NamedCardStat>> = {}
+  const playedMaps: Record<number, Map<string, NamedCardStat>> = {}
+  const revealedMaps: Record<number, Map<string, NamedCardStat>> = {}
+  const acquiredMaps: Record<number, Map<string, NamedCardStat>> = {}
+  const intrigueMaps: Record<number, Map<string, NamedCardStat>> = {}
   const boardMaps: Record<number, Map<number, BoardVisitStat>> = {}
 
   const ensure = (playerId: number) => {

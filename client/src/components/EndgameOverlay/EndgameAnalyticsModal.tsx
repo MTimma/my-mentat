@@ -29,11 +29,13 @@ export interface EndgameAnalyticsModalProps {
   /** Controlled analytics section (so the board can react to Board Visits). */
   section?: EndgameAnalyticsSection
   onSectionChange?: (section: EndgameAnalyticsSection) => void
+  /** Turn currently being viewed/active; shown as the default chart hover. */
+  activeTurnIndex?: number | null
 }
 
 function CardThumbGrid({ cards, intrigue = false }: { cards: NamedCardStat[] | Card[]; intrigue?: boolean }) {
   if (cards.length === 0) {
-    return <p className="endgame-empty-stat">None</p>
+    return <p className="endgame-empty-stat"></p>
   }
 
   return (
@@ -102,30 +104,23 @@ function renderDecksSection(players: Player[], gameStats: Record<number, PlayerG
       <PlayerStatBlock
         key={player.id}
         player={player}
-        summary={
-          <>
-            <span>Hand {snapshot.handCount}</span>
-            <span>Deck {snapshot.deck.length}</span>
-            <span>Discard {snapshot.discard.length}</span>
-            <span>Trash {snapshot.trash.length}</span>
-          </>
-        }
       >
+        
         {snapshot.deck.length > 0 ? (
           <>
-            <h5 className="endgame-pile-title">Deck</h5>
+            <h5 className="endgame-pile-title">Deck ({snapshot.deck.length})</h5>
             <CardThumbGrid cards={snapshot.deck} />
           </>
         ) : null}
         {snapshot.discard.length > 0 ? (
           <>
-            <h5 className="endgame-pile-title">Discard</h5>
+            <h5 className="endgame-pile-title">Discard ({snapshot.discard.length})</h5>
             <CardThumbGrid cards={snapshot.discard} />
           </>
         ) : null}
         {snapshot.trash.length > 0 ? (
           <>
-            <h5 className="endgame-pile-title">Trash</h5>
+            <h5 className="endgame-pile-title">Trash ({snapshot.trash.length})</h5>
             <CardThumbGrid cards={snapshot.trash} />
           </>
         ) : null}
@@ -142,16 +137,10 @@ function renderIntrigueSection(players: Player[], gameStats: Record<number, Play
       <PlayerStatBlock
         key={player.id}
         player={player}
-        summary={<span>{stats.intriguePlayed.length} played during game</span>}
+        summary={<span>{stats.intriguePlayed.length} played</span>}
       >
-        <h5 className="endgame-pile-title">Played intrigue</h5>
         <CardThumbGrid cards={stats.intriguePlayed} intrigue />
-        {stats.intrigueRevealed.length > 0 ? (
-          <>
-            <h5 className="endgame-pile-title">Revealed at endgame</h5>
-            <CardThumbGrid cards={stats.intrigueRevealed} intrigue />
-          </>
-        ) : null}
+        <CardThumbGrid cards={stats.intrigueRevealed} intrigue />
       </PlayerStatBlock>
     )
   })
@@ -168,7 +157,6 @@ function renderCardPlaysSection(players: Player[], gameStats: Record<number, Pla
         summary={
           <>
             <span>{stats.agentTurns} agent turns</span>
-            <span>{stats.cardsPlayed.length} unique cards</span>
           </>
         }
       >
@@ -188,14 +176,12 @@ function renderAcquireRevealSection(players: Player[], gameStats: Record<number,
         player={player}
         summary={
           <>
-            <span>{stats.revealTurns} reveal turns</span>
-            <span>{stats.cardsAcquired.length} acquisitions</span>
           </>
         }
       >
-        <h5 className="endgame-pile-title">Acquired</h5>
+        <h5 className="endgame-pile-title">Acquired ({stats.cardsAcquired.length})</h5>
         <CardThumbGrid cards={stats.cardsAcquired} />
-        <h5 className="endgame-pile-title">Revealed from hand</h5>
+        <h5 className="endgame-pile-title">Revealed</h5>
         <CardThumbGrid cards={stats.cardsRevealed} />
       </PlayerStatBlock>
     )
@@ -212,6 +198,7 @@ const EndgameAnalyticsModal: React.FC<EndgameAnalyticsModalProps> = ({
   onSelectTurn,
   section,
   onSectionChange,
+  activeTurnIndex,
 }) => {
   const [internalSection, setInternalSection] = useState<EndgameAnalyticsSection>('resources')
   const analyticsSection = section ?? internalSection
@@ -302,7 +289,7 @@ const EndgameAnalyticsModal: React.FC<EndgameAnalyticsModalProps> = ({
           {analyticsSection === 'resources' ? (
             <>
               <div className="endgame-analytics-metric-tabs">
-                {ENDGAME_RESOURCE_METRICS.map(({ key, label }) => (
+                {ENDGAME_RESOURCE_METRICS.map(({ key, label, icon }) => (
                   <button
                     key={key}
                     type="button"
@@ -313,8 +300,16 @@ const EndgameAnalyticsModal: React.FC<EndgameAnalyticsModalProps> = ({
                       .filter(Boolean)
                       .join(' ')}
                     onClick={() => setAnalyticsMetric(key)}
+                    title={label}
+                    aria-label={label}
+                    aria-pressed={analyticsMetric === key}
                   >
-                    {label}
+                    <img
+                      src={icon}
+                      alt=""
+                      className="endgame-analytics-metric-icon"
+                      aria-hidden="true"
+                    />
                   </button>
                 ))}
               </div>
@@ -324,6 +319,7 @@ const EndgameAnalyticsModal: React.FC<EndgameAnalyticsModalProps> = ({
                 metric={analyticsMetric}
                 metricLabel={metricLabel}
                 onSelectTurn={onSelectTurn}
+                activeTurnIndex={activeTurnIndex}
               />
             </>
           ) : null}
@@ -334,18 +330,18 @@ const EndgameAnalyticsModal: React.FC<EndgameAnalyticsModalProps> = ({
             </div>
           ) : null}
 
-          {analyticsSection === 'intrigues' ? (
-            <div className="endgame-analytics-player-sections">
-              {renderIntrigueSection(gameState.players, gameStats)}
-            </div>
-          ) : null}
-
           {analyticsSection === 'card-plays' ? (
             <div className="endgame-analytics-player-sections">
               {renderCardPlaysSection(gameState.players, gameStats)}
             </div>
           ) : null}
 
+          {analyticsSection === 'intrigues' ? (
+            <div className="endgame-analytics-player-sections">
+              {renderIntrigueSection(gameState.players, gameStats)}
+            </div>
+          ) : null}
+          
           {analyticsSection === 'acquire-reveal' ? (
             <div className="endgame-analytics-player-sections">
               {renderAcquireRevealSection(gameState.players, gameStats)}

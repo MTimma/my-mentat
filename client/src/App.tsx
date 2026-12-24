@@ -1063,6 +1063,28 @@ const GameContent = ({
   const remeasureBoardLayoutRef = useRef<((force?: boolean) => void) | null>(null)
   const remeasurePlayChromeRef = useRef<(() => void) | null>(null)
 
+  // Keep the analytics panel width exactly in sync with the play-area column.
+  useLayoutEffect(() => {
+    const root = gameContainerRef.current
+    if (!root) return
+    const playArea = root.querySelector<HTMLElement>('.image-board__expansion-dock-column')
+    if (!playArea) {
+      root.style.removeProperty('--analytics-play-area-width')
+      return
+    }
+    const update = () => {
+      const width = playArea.getBoundingClientRect().width
+      if (width > 0) {
+        root.style.setProperty('--analytics-play-area-width', `${width}px`)
+      }
+    }
+    update()
+    if (typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(update)
+    observer.observe(playArea)
+    return () => observer.disconnect()
+  }, [isDesktopPlayView, isDockedHistoryLayout, desktopPlayAreaLayout])
+
   const MIN_PLAY_BAND_PX = 88
   /** Short-phone leftover so the open sheet can fit a 90px card. Invented, not a spec. */
   /** Extra space above the leader row for the open play-area sheet (invented). */
@@ -3046,6 +3068,7 @@ const GameContent = ({
         onSelectTurn={handleAnalyticsSelectTurn}
         section={analyticsSection}
         onSectionChange={setAnalyticsSection}
+        activeTurnIndex={viewingTurnIndex}
       />
       <UndoConfirmDialog
         isOpen={undoToSetup || undoTargetIndex !== null}

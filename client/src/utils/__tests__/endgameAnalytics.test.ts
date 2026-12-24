@@ -53,6 +53,38 @@ describe('buildEndgameGameStatistics', () => {
     expect(stats[0].cardsAcquired.some(c => c.cardName === 'Acquired Card')).toBe(true)
     expect(stats[0].cardsRevealed.some(c => c.cardName === 'Played Card')).toBe(true)
   })
+
+  it('groups physical copies of the same card by name', () => {
+    const copyA = { id: 101, name: 'Shared Card', image: '', agentIcons: [] }
+    const copyB = { id: 102, name: 'Shared Card', image: '', agentIcons: [] }
+    let current = getFreshDefaultGameState()
+    const players = [makePlayer(0, { deck: [copyA, copyB] })]
+    current = {
+      ...current,
+      players,
+      history: [
+        {
+          ...current,
+          players,
+          history: [],
+          currTurn: { playerId: 0, type: TurnType.REVEAL, revealedCardIds: [101] },
+          gains: [],
+        },
+        {
+          ...current,
+          players,
+          history: [],
+          currTurn: { playerId: 0, type: TurnType.REVEAL, revealedCardIds: [102] },
+          gains: [],
+        },
+      ],
+    }
+
+    const stats = buildEndgameGameStatistics(current.history, current)
+    expect(stats[0].cardsRevealed).toHaveLength(1)
+    expect(stats[0].cardsRevealed[0].cardName).toBe('Shared Card')
+    expect(stats[0].cardsRevealed[0].count).toBe(2)
+  })
 })
 
 describe('buildEndgameAnalytics', () => {
@@ -88,5 +120,23 @@ describe('buildEndgameAnalytics', () => {
     expect(points[3].label).toBe('Agent · T2')
     expect(points[7].label).toBe('Reveal · T3')
     expect(points[8].label).toBe('Current')
+  })
+
+  it('includes intrigue hand count and deck+discard+play-area size without trash', () => {
+    const current = getFreshDefaultGameState()
+    const card = (id: number) => ({ id, name: `Card ${id}`, image: '', agentIcons: [] })
+    const player = makePlayer(0, {
+      intrigueCount: 3,
+      deck: [card(1), card(2)],
+      discardPile: [card(3)],
+      playArea: [card(5)],
+      trash: [card(4)],
+    })
+    const base = { ...current, players: [player], history: [] as typeof current.history }
+
+    const points = buildEndgameAnalytics([], base)
+
+    expect(points[0].players[0].intrigue).toBe(3)
+    expect(points[0].players[0].deckSize).toBe(4)
   })
 })

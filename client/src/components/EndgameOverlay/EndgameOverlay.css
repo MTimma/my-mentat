@@ -10,13 +10,13 @@
   pointer-events: none;
 }
 
-/* Analytics panel covers the right side (turn history panel + play areas). */
+/* Analytics panel matches the measured play-area column width beside the image board. */
 .endgame-analytics-overlay {
   position: fixed;
   top: 0;
   right: 0;
   bottom: 0;
-  width: min(56vw, 900px);
+  width: var(--analytics-play-area-width, clamp(220px, 32vmin, 420px));
   z-index: var(--z-modal-overlay);
   display: flex;
   justify-content: flex-end;
@@ -41,12 +41,6 @@
 .endgame-analytics-panel .endgame-analytics {
   flex: 1 1 auto;
   min-height: 0;
-}
-
-@media (max-width: 720px) {
-  .endgame-analytics-overlay {
-    width: 100vw;
-  }
 }
 
 .endgame-backdrop {
@@ -460,6 +454,30 @@
   color: var(--chrome-text-strong);
 }
 
+/* Keep the analytics tabs from picking up the global yellow hover border. */
+.endgame-analytics-metric-tab:hover,
+.endgame-analytics-section-tab:hover {
+  border-color: var(--chrome-border);
+}
+
+.endgame-analytics-metric-tab--active:hover,
+.endgame-analytics-section-tab--active:hover {
+  border-color: var(--chrome-border-accent-strong);
+}
+
+/* No yellow focus/click outline on analytics buttons. */
+.endgame-analytics-overlay button:focus,
+.endgame-analytics-overlay button:focus-visible {
+  outline: none;
+}
+
+.endgame-analytics-metric-icon {
+  display: block;
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+}
+
 .endgame-analytics-table-wrap {
   overflow-x: auto;
 }
@@ -627,11 +645,12 @@
 
 .endgame-card-thumb-count {
   position: absolute;
-  right: 2px;
+  left: 50%;
   bottom: 2px;
+  transform: translateX(-50%);
   padding: 1px 4px;
   border-radius: 4px;
-  background: var(--chrome-inset);
+  background: color-mix(in srgb, var(--chrome-inset) 45%, #000 55%);
   color: var(--chrome-text-strong);
   font-size: 0.68rem;
   font-weight: 800;
@@ -829,11 +848,10 @@
   position: absolute;
   z-index: 3;
   display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 120px;
-  max-width: min(220px, 70vw);
-  padding: 7px 9px;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
   border-radius: 7px;
   border: 1px solid rgba(150, 200, 240, 0.35);
   background: rgba(8, 12, 18, 0.94);
@@ -844,7 +862,8 @@
   font-size: 0.72rem;
   line-height: 1.3;
   pointer-events: none;
-  white-space: normal;
+  white-space: nowrap;
+  max-width: min(360px, 90vw);
 }
 
 .endgame-resource-chart__tooltip-turn {
