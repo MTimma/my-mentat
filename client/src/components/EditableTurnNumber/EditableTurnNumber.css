@@ -1,0 +1,32 @@
+.editable-turn-number {
+  display: inline-block;
+  width: auto;
+  min-width: 1ch;
+  margin: 0;
+  padding: 0 0 1px;
+  border: none;
+  border-bottom: 1px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: inherit;
+  letter-spacing: inherit;
+  text-align: center;
+  caret-color: currentColor;
+  box-sizing: content-box;
+  vertical-align: baseline;
+}
+
+.editable-turn-number:hover {
+  border-bottom-color: rgba(255, 248, 232, 0.28);
+}
+
+.editable-turn-number:focus {
+  outline: none;
+  border-bottom-color: rgba(255, 248, 232, 0.5);
+}
+
+.editable-turn-number::selection {
+  background: rgba(255, 215, 0, 0.35);
+}

@@ -748,8 +748,6 @@ export enum RewardType {
   EXTRA_TURN = 'Extra turn',
   COMBAT = 'Combat',
   TROOPS = 'Troops',
-  /** Rise of Ix — troop piece in supply (not garrison). */
-  POOL_TROOP = 'Pool troop',
   CARD = 'Card',
   DRAW = 'Draw',
   DISCARD = 'Discard',

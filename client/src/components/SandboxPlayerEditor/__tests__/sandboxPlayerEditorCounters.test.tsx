@@ -123,4 +123,27 @@ describe('Sandbox player editor counters', () => {
       cleanup()
     }
   })
+
+  it('caps garrison troops at the available pool (12 total pieces)', () => {
+    const { cleanup } = renderEditor(makePlayer(0, { troops: 11 }))
+    try {
+      click(document.querySelector('.sandbox-player-editor__advanced'))
+      expect(counterValue('Garrison')).toBe('11')
+
+      click(document.querySelector('[aria-label="Increase Garrison"]'))
+      expect(counterValue('Garrison')).toBe('12')
+      expect(latestPlayer?.troops).toBe(12)
+      expect(latestPlayer?.troopSupply).toBe(0)
+
+      const increase = document.querySelector(
+        '[aria-label="Increase Garrison"]'
+      ) as HTMLButtonElement
+      expect(increase.disabled).toBe(true)
+      click(increase)
+      expect(counterValue('Garrison')).toBe('12')
+      expect(latestPlayer?.troops).toBe(12)
+    } finally {
+      cleanup()
+    }
+  })
 })

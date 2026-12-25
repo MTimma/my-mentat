@@ -995,6 +995,13 @@ const TurnControls = forwardRef<TurnControlsHandle, TurnControlsProps>(function 
     return Boolean(option.disabled)
   }
 
+  /** Reason shown over a disabled tech-negotiator button when the pool is empty. */
+  const techNegotiatorDisabledReason = (reward: Reward | undefined): string | undefined => {
+    if (!reward?.techNegotiator || !activePlayer) return undefined
+    if ((activePlayer.troopSupply ?? 0) < reward.techNegotiator) return 'no troops in pool'
+    return undefined
+  }
+
     const hasInfluenceForLoseEffect = (effect: IntriguePlayEffect): boolean => {
       const influence = effect.reward?.influence
       if (!influence?.chooseOne || !influence.amounts.length) return true
@@ -1924,6 +1931,9 @@ const TurnControls = forwardRef<TurnControlsHandle, TurnControlsProps>(function 
             cannotAfford ||
             voiceSelectionActive ||
             masterstrokeSelectionActive
+          const disabledReason = optionDisabled
+            ? techNegotiatorDisabledReason(option.reward)
+            : undefined
           return (
             <Fragment key={`${fixedChoice.id}-${index}`}>
               {showOrBetween && index > 0 && (
@@ -1940,6 +1950,7 @@ const TurnControls = forwardRef<TurnControlsHandle, TurnControlsProps>(function 
                   'fixed-choice-option',
                   `fixed-choice-option--${variant}`,
                   showOrBetween ? 'or-option' : '',
+                  disabledReason ? 'effect-btn--disabled-reason' : '',
                 ]
                   .filter(Boolean)
                   .join(' ')}
@@ -1948,12 +1959,17 @@ const TurnControls = forwardRef<TurnControlsHandle, TurnControlsProps>(function 
                   resolveFixedChoiceOption(fixedChoice, index, variant, onResolvedCompactOption)
                 }
                 title={
-                  cannotAfford || isFixedChoiceOptionDisabled(option)
-                    ? 'Cannot afford this option.'
-                    : disabledTooltip
+                  disabledReason
+                    ? disabledReason
+                    : cannotAfford || isFixedChoiceOptionDisabled(option)
+                      ? 'Cannot afford this option.'
+                      : disabledTooltip
                 }
               >
                 {renderLabel(option)}
+                {disabledReason ? (
+                  <span className="effect-btn-disabled-reason">{disabledReason}</span>
+                ) : null}
               </button>
             </Fragment>
           )
@@ -2346,6 +2362,7 @@ const TurnControls = forwardRef<TurnControlsHandle, TurnControlsProps>(function 
             influenceBoardSelectionActive ||
             cannotAfford
           const optionalAriaLabel = getOptionalEffectAriaLabel(eff)
+          const disabledReason = disabled ? techNegotiatorDisabledReason(eff.reward) : undefined
           return (
             <button
               key={`${eff.id}-${idx}`}
@@ -2353,6 +2370,7 @@ const TurnControls = forwardRef<TurnControlsHandle, TurnControlsProps>(function 
                 `effect-btn effect-btn--${variant} optional`,
                 !disabled ? 'effect-btn--needs-input' : '',
                 cannotAfford ? 'effect-btn--unaffordable' : '',
+                disabledReason ? 'effect-btn--disabled-reason' : '',
               ]
                 .filter(Boolean)
                 .join(' ')}
@@ -2363,13 +2381,18 @@ const TurnControls = forwardRef<TurnControlsHandle, TurnControlsProps>(function 
                 masterstrokeSelectionActive ||
                 influenceBoardSelectionActive
                   ? undefined
-                  : cannotAfford
-                    ? 'Cannot afford this optional effect.'
-                    : optionalAriaLabel
+                  : disabledReason
+                    ? disabledReason
+                    : cannotAfford
+                      ? 'Cannot afford this optional effect.'
+                      : optionalAriaLabel
               }
               aria-label={optionalAriaLabel}
             >
               {renderLabel(eff)}
+              {disabledReason ? (
+                <span className="effect-btn-disabled-reason">{disabledReason}</span>
+              ) : null}
             </button>
           )
         })}
@@ -2801,6 +2824,9 @@ const TurnControls = forwardRef<TurnControlsHandle, TurnControlsProps>(function 
                   cannotAfford ||
                   voiceSelectionActive ||
                   masterstrokeSelectionActive
+                const disabledReason = optionDisabled
+                  ? techNegotiatorDisabledReason(option.reward)
+                  : undefined
                 return (
                   <div
                     key={`${choice.id}-${optionIndex}`}
@@ -2810,12 +2836,26 @@ const TurnControls = forwardRef<TurnControlsHandle, TurnControlsProps>(function 
                     <div className="card-effect-overlay-slot card-effect-overlay-slot--frame">
                       <button
                         type="button"
-                        className="effect-btn effect-btn--overlay effect-btn--overlay-frame fixed-choice-option fixed-choice-option--overlay"
+                        className={[
+                          'effect-btn effect-btn--overlay effect-btn--overlay-frame fixed-choice-option fixed-choice-option--overlay',
+                          disabledReason ? 'effect-btn--disabled-reason' : '',
+                        ]
+                          .filter(Boolean)
+                          .join(' ')}
                         disabled={optionDisabled}
                         onClick={() => resolveFixedChoiceOption(choice, optionIndex, 'dialog')}
-                        title={cannotAfford ? 'Cannot afford this option.' : undefined}
+                        title={
+                          disabledReason
+                            ? disabledReason
+                            : cannotAfford
+                              ? 'Cannot afford this option.'
+                              : undefined
+                        }
                       >
                         {renderLabel(option)}
+                        {disabledReason ? (
+                          <span className="effect-btn-disabled-reason">{disabledReason}</span>
+                        ) : null}
                       </button>
                     </div>
                   </div>
@@ -2929,6 +2969,9 @@ const TurnControls = forwardRef<TurnControlsHandle, TurnControlsProps>(function 
                 cannotAfford ||
                 voiceSelectionActive ||
                 masterstrokeSelectionActive
+              const disabledReason = optionDisabled
+                ? techNegotiatorDisabledReason(option.reward)
+                : undefined
               return (
                 <div
                   key={`${choice.id}-${optionIndex}`}
@@ -2938,12 +2981,26 @@ const TurnControls = forwardRef<TurnControlsHandle, TurnControlsProps>(function 
                   <div className="card-effect-overlay-slot card-effect-overlay-slot--frame">
                     <button
                       type="button"
-                      className="effect-btn effect-btn--overlay effect-btn--overlay-frame fixed-choice-option fixed-choice-option--overlay"
+                      className={[
+                        'effect-btn effect-btn--overlay effect-btn--overlay-frame fixed-choice-option fixed-choice-option--overlay',
+                        disabledReason ? 'effect-btn--disabled-reason' : '',
+                      ]
+                        .filter(Boolean)
+                        .join(' ')}
                       disabled={optionDisabled}
                       onClick={() => resolveFixedChoiceOption(choice, optionIndex, 'compact')}
-                      title={cannotAfford ? 'Cannot afford this option.' : undefined}
+                      title={
+                        disabledReason
+                          ? disabledReason
+                          : cannotAfford
+                            ? 'Cannot afford this option.'
+                            : undefined
+                      }
                     >
                       {renderLabel(option)}
+                      {disabledReason ? (
+                        <span className="effect-btn-disabled-reason">{disabledReason}</span>
+                      ) : null}
                     </button>
                   </div>
                 </div>

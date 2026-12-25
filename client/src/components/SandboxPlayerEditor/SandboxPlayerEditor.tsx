@@ -419,7 +419,13 @@ const SandboxPlayerEditor: React.FC<SandboxPlayerEditorProps> = ({
   }
 
   const adjustNumeric = (key: NumericKey, value: number) => {
-    const next = Math.max(0, value)
+    // Garrison troops cannot exceed the pieces still available in the pool
+    // (12 total minus negotiators on Ix and specimens in tanks).
+    const maxForField =
+      key === 'troops'
+        ? Math.max(0, MAX_TROOPS_PER_PLAYER - extraDraft.negotiatorsOnIx - extraDraft.specimens)
+        : undefined
+    const next = Math.max(0, maxForField != null ? Math.min(maxForField, value) : value)
     // Update the visible value immediately; the game-state update (and the board
     // re-render it triggers) runs as a transition so rapid clicks stay responsive.
     setNumericDraft(prev => ({ ...prev, [key]: next }))
@@ -736,6 +742,16 @@ const SandboxPlayerEditor: React.FC<SandboxPlayerEditorProps> = ({
               <ValueStepper
                 key={field.key}
                 compact
+                max={
+                  field.key === 'troops'
+                    ? Math.max(
+                        0,
+                        MAX_TROOPS_PER_PLAYER -
+                          extraDraft.negotiatorsOnIx -
+                          extraDraft.specimens
+                      )
+                    : undefined
+                }
                 value={numericDraft[field.key]}
                 onChange={value => adjustNumeric(field.key, value)}
                 icon={

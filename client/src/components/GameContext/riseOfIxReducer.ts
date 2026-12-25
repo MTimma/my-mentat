@@ -366,15 +366,6 @@ export function handleAcquireTech(state: GameState, action: AcquireTechAction): 
       playerId,
       sourceId: tileSourceId,
       name: tile.name,
-      amount: negotiatorsReturned,
-      type: RewardType.TROOPS,
-      source: GainSource.IX_BOARD,
-    })
-    gains.push({
-      round: state.currentRound,
-      playerId,
-      sourceId: tileSourceId,
-      name: tile.name,
       amount: -negotiatorsReturned,
       type: RewardType.NEGOTIATOR,
       source: GainSource.IX_BOARD,
@@ -455,15 +446,6 @@ export function handleTechNegotiator(state: GameState, action: TechNegotiatorAct
       name: attribution.name,
       amount: placed,
       type: RewardType.NEGOTIATOR,
-      source: attribution.type,
-    },
-    {
-      round: state.currentRound,
-      playerId,
-      sourceId: attribution.id,
-      name: attribution.name,
-      amount: -placed,
-      type: RewardType.POOL_TROOP,
       source: attribution.type,
     },
   ]

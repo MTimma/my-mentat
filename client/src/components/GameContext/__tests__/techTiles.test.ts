@@ -181,7 +181,7 @@ describe('tech tiles reducer', () => {
     expect(after.players[0].tech?.[0]?.id).toBe(TechTileId.HOLTZMAN_ENGINE)
   })
 
-  it('ACQUIRE_TECH returning 2 negotiators: spice -1, troops +2', () => {
+  it('ACQUIRE_TECH returning 2 negotiators: spice -1, negotiators -2', () => {
     const before = roiState({
       ixBoard: {
         stacks: [[TechTileId.DISPOSAL_FACILITY]],
@@ -200,8 +200,14 @@ describe('tech tiles reducer', () => {
     })
     expect(after.players[0].spice).toBe(2)
     expect(after.players[0].negotiatorsOnIx).toBe(0)
+    // Returned negotiators go back to the supply pool, not the garrison.
     expect(after.players[0].troops).toBe(5)
     expect(after.players[0].troopSupply).toBe(7)
+    // Only the negotiator change is recorded; no troop/pool-troop gain is shown.
+    expect(after.gains).toContainEqual(
+      expect.objectContaining({ type: RewardType.NEGOTIATOR, amount: -2, name: 'Disposal Facility' })
+    )
+    expect(after.gains.some(g => g.type === RewardType.TROOPS)).toBe(false)
   })
 
   it('ACQUIRE_TECH rejected when spice insufficient', () => {

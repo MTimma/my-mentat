@@ -1889,6 +1889,7 @@ button.turn-card-frame.turn-card-frame--active-intrigue:hover:not(:disabled) {
 }
 
 .effect-btn {
+  position: relative;
   padding: 4px 8px;
   font-size: 0.78rem;
   line-height: 1.25;
@@ -2130,6 +2131,34 @@ button.turn-card-frame.turn-card-frame--active-intrigue:hover:not(:disabled) {
 .effect-btn:disabled {
   opacity: 0.4;
   cursor: not-allowed;
+}
+
+/* Disabled button with an explanatory reason overlaid on top (e.g. tech negotiator). */
+.effect-btn--disabled-reason:disabled {
+  opacity: 1;
+}
+
+.effect-btn--disabled-reason:disabled > :not(.effect-btn-disabled-reason) {
+  opacity: 0.4;
+}
+
+.effect-btn-disabled-reason {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 4px;
+  border-radius: inherit;
+  background: rgba(10, 8, 6, 0.82);
+  color: #ffe9b8;
+  font-size: 0.6rem;
+  font-weight: 700;
+  line-height: 1.05;
+  text-align: center;
+  white-space: normal;
+  pointer-events: none;
+  z-index: 1;
 }
 
 .effect-btn.trash-reward {

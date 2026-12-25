@@ -10,7 +10,6 @@ export const REWARD_ICON_MAP: Partial<Record<RewardType, string>> = {
   [RewardType.VICTORY_POINTS]: 'icon/vp.png',
   [RewardType.INTRIGUE]: 'icon/intrigue.png',
   [RewardType.TROOPS]: 'icon/troop.png',
-  [RewardType.POOL_TROOP]: 'icon/troop.png',
   [RewardType.NEGOTIATOR]: 'icon/tech_neg.png',
   [RewardType.INFLUENCE]: 'icon/bump.png',
   [RewardType.CONTROL]: 'icon/control.png',
@@ -55,7 +54,6 @@ export function getRewardDisplayName(type: RewardType, name?: string): string {
     case RewardType.EXTRA_TURN: return 'Extra turn'
     case RewardType.COMBAT: return 'Combat'
     case RewardType.TROOPS: return 'Troops'
-    case RewardType.POOL_TROOP: return 'Pool troop'
     case RewardType.NEGOTIATOR: return 'Negotiator'
     case RewardType.CARD: return name || 'Card'
     case RewardType.DRAW: return 'Draw'

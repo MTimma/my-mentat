@@ -182,6 +182,14 @@ describe('Play area action buttons', () => {
     expect(app).toContain('turnControlsRef.current?.activateTech(playerId, tileId)')
   })
 
+  it('shows "no troops in pool" over a disabled tech-negotiator button', () => {
+    expect(turnControls).toContain('techNegotiatorDisabledReason')
+    expect(turnControls).toContain("'no troops in pool'")
+    expect(turnControls).toContain('effect-btn--disabled-reason')
+    expect(turnControls).toContain('effect-btn-disabled-reason')
+    expect(turnCss).toMatch(/\.effect-btn-disabled-reason \{[\s\S]*?position:\s*absolute/)
+  })
+
   it('does not set native title tooltips while a selection modal is open', () => {
     expect(turnControls).toContain("variant === 'compact' && (selectionActive || activeCardPreviewId !== null)")
     expect(turnControls).not.toContain(

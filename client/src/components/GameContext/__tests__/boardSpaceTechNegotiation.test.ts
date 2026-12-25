@@ -97,8 +97,8 @@ describe('Tech Negotiation board space (OR choice)', () => {
     expect(
       s.gains.some(
         g =>
-          g.type === RewardType.POOL_TROOP &&
-          g.amount === -1 &&
+          g.type === RewardType.NEGOTIATOR &&
+          g.amount === 1 &&
           g.name === 'Tech Negotiation'
       )
     ).toBe(true)

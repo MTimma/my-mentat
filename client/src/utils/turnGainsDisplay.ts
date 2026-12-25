@@ -188,7 +188,6 @@ export const TURN_TOTAL_RESOURCE_ORDER: RewardType[] = [
   RewardType.WATER,
   RewardType.SOLARI,
   RewardType.TROOPS,
-  RewardType.POOL_TROOP,
   RewardType.DRAW,
   RewardType.INTRIGUE,
   RewardType.COMBAT,
@@ -634,7 +633,6 @@ export function shippingTrackStepFromGain(gain: Gain): 1 | 2 | 3 | null {
     case RewardType.SOLARI:
       return 1
     case RewardType.TROOPS:
-    case RewardType.POOL_TROOP:
     case RewardType.DEPLOY:
     case RewardType.INFLUENCE:
       return 2

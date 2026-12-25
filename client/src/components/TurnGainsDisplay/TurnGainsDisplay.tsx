@@ -128,7 +128,6 @@ const usesIconWithAmountLabel = (type: RewardType): boolean =>
 
 const usesStackedRepeatIcons = (type: RewardType): boolean =>
   type === RewardType.TROOPS ||
-  type === RewardType.POOL_TROOP ||
   type === RewardType.CARD ||
   type === RewardType.DRAW ||
   type === RewardType.WATER ||
@@ -483,19 +482,7 @@ const TurnGainsDisplay: React.FC<TurnGainsDisplayProps> = ({
         className={`gain-item gain-item--${side}`}
         aria-label={ariaLabel}
       >
-        {rewardType === RewardType.POOL_TROOP ? (
-          <span className="turn-gain-pool-troop" title={displayName}>
-            <span className="turn-gain-pool-label">pool</span>
-            {iconPath ? (
-              <>
-                {renderGainIcon(iconPath, displayName)}
-                {renderGainMultiplier(gain.amount)}
-              </>
-            ) : (
-              <span className="gain-text-fallback">{displayName}</span>
-            )}
-          </span>
-        ) : rewardType === RewardType.FREIGHTER ? (
+        {rewardType === RewardType.FREIGHTER ? (
           renderFreighterMove(isCost ? 'down' : 'up', absAmount)
         ) : rewardType === RewardType.SWORDMASTER ? (
           <span className="turn-gain-agent" title={displayName}>

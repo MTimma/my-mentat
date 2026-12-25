@@ -38,7 +38,6 @@ const RESOURCE_LABELS: Partial<Record<RewardType, string>> = {
   [RewardType.WATER]: 'Water',
   [RewardType.SOLARI]: 'Solari',
   [RewardType.TROOPS]: 'Troops',
-  [RewardType.POOL_TROOP]: 'Pool troop',
   [RewardType.DRAW]: 'Draw',
   [RewardType.INTRIGUE]: 'Intrigue',
   [RewardType.COMBAT]: 'Combat',
