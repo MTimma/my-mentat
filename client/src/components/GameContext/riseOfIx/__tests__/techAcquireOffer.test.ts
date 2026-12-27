@@ -196,6 +196,7 @@ describe('getTechAcquireOffer', () => {
       pendingRewardId: 'shipping-recall-tech',
       label: 'Shipping track',
       kind: 'other',
+      icon: '/icon/tech_discount_shipping.png',
     })
   })
 
@@ -212,6 +213,7 @@ describe('getTechAcquireOffer', () => {
       label: 'Acquire tech',
       discount: 2,
       ready: true,
+      icon: '/icon/tech_discount_shipping.png',
     })
   })
 })

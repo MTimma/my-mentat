@@ -596,6 +596,13 @@
   flex-shrink: 0;
 }
 
+/* Tech acquire discount badge (−1 / −2) is a wide hexagon+card icon. */
+.turn-gains-display .gain-icon--tech-discount {
+  width: 30px;
+  height: 19px;
+  object-fit: contain;
+}
+
 .turn-gains-display .gain-icon.dreadnought-icon,
 .turn-gains-display .turn-gain-total-icon.dreadnought-icon,
 .turn-gains-display .turn-gain-combat-icon.dreadnought-icon {

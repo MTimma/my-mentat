@@ -42,11 +42,14 @@ export type TechAcquireSourceOption = {
 
 export const TECH_ACQUIRE_ICON = '/icon/tech.png'
 export const TECH_ACQUIRE_DISCOUNT_ICON = '/icon/tech_discount.png'
+/** Shipping-track level-3 discount badge (shows −2). */
+export const TECH_ACQUIRE_DISCOUNT_2_ICON = '/icon/tech_discount_shipping.png'
 
 const SIGNET_RING_NAME = 'Signet Ring'
 const TECH_NEGOTIATION_PROMPT = 'Tech Negotiation'
 
 function iconForDiscount(discount: number): string {
+  if (discount >= 2) return TECH_ACQUIRE_DISCOUNT_2_ICON
   return discount > 0 ? TECH_ACQUIRE_DISCOUNT_ICON : TECH_ACQUIRE_ICON
 }
 

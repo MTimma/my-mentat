@@ -51,6 +51,14 @@ const TECH_GAIN_TITLE_PREFIX = 'Tech: '
 /** Immortality specimen icon, used for specimens deployed to the Conflict. */
 const SPECIMEN_ICON = 'icon/specimen.png'
 
+/** Tech acquire discount badges: −1 (Tech Negotiation) and −2 (Shipping level 3). */
+const TECH_DISCOUNT_ICON = '/icon/tech_discount.png'
+const TECH_DISCOUNT_2_ICON = '/icon/tech_discount_shipping.png'
+
+function techDiscountIcon(amount: number): string {
+  return Math.abs(amount) >= 2 ? TECH_DISCOUNT_2_ICON : TECH_DISCOUNT_ICON
+}
+
 function techTileFromGroupTitle(title: string) {
   if (!title.startsWith(TECH_GAIN_TITLE_PREFIX)) return undefined
   return getTechTileByName(title.slice(TECH_GAIN_TITLE_PREFIX.length))
@@ -494,6 +502,8 @@ const TurnGainsDisplay: React.FC<TurnGainsDisplayProps> = ({
             : renderCardGains(gain.cardId, gain.name, gain.amount, `${side}-card-${index}`)
         ) : rewardType === RewardType.TECH ? (
           renderTechTileGain(gain.name, `${side}-tech-${index}`)
+        ) : rewardType === RewardType.TECH_DISCOUNT ? (
+          renderGainIcon(techDiscountIcon(absAmount), displayName, 'gain-icon gain-icon--tech-discount')
         ) : rewardType === RewardType.TRASH ? (
           renderInlineTrashGain(gain, index)
         ) : rewardType === RewardType.DISCARD ? (
@@ -1099,9 +1109,12 @@ const TurnGainsDisplay: React.FC<TurnGainsDisplayProps> = ({
             ? group.gains.filter(gain => !isSelfTrashedTechTileGain(gain))
             : group.gains
         const { costs, rewards } = splitGainsByCostAndReward(flowGains)
-        const { paidCosts, freighterRecalls } = peelFreighterRecallsFromCosts(costs)
+        // The tech-acquire discount badge belongs next to the tech name, not in the cost box.
+        const discountGains = costs.filter(gain => gain.type === RewardType.TECH_DISCOUNT)
+        const paidCostSource = costs.filter(gain => gain.type !== RewardType.TECH_DISCOUNT)
+        const { paidCosts, freighterRecalls } = peelFreighterRecallsFromCosts(paidCostSource)
         const costContent = renderGainSide(paidCosts, 'cost', isAcquireGroup)
-        const rewardContent = renderGainSide(rewards, 'reward', isAcquireGroup)
+        const rewardContent = renderGainSide([...discountGains, ...rewards], 'reward', isAcquireGroup)
         const recallContent = renderGainSide(freighterRecalls, 'cost', isAcquireGroup)
         if (!costContent && !rewardContent && !recallContent && selfTrashGains.length === 0) {
           return null

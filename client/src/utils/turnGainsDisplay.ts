@@ -20,6 +20,8 @@ export interface AggregatedResourceGain {
   amount: number
   name?: string
   cardId?: number
+  /** Keep a zero-amount gain visible (e.g. spice cost fully covered by a tech discount). */
+  showZero?: boolean
 }
 
 export interface ResourceTypeTotal {
@@ -956,7 +958,8 @@ export function aggregateResourceGains(gains: Gain[]): AggregatedResourceGain[] 
   const aggregated = new Map<string, AggregatedResourceGain>()
 
   gains.forEach(gain => {
-    if (gain.type === RewardType.INFLUENCE || gain.amount === 0) return
+    if (gain.type === RewardType.INFLUENCE) return
+    if (gain.amount === 0 && !gain.showZero) return
     if (isTechAcquireOfferGain(gain)) return
     const isTrashOrDiscard =
       gain.type === RewardType.TRASH || gain.type === RewardType.DISCARD
@@ -980,17 +983,19 @@ export function aggregateResourceGains(gains: Gain[]): AggregatedResourceGain[] 
     const existing = aggregated.get(key)
     if (existing) {
       existing.amount += gain.amount
+      existing.showZero = existing.showZero || gain.showZero
     } else {
       aggregated.set(key, {
         type: gain.type,
         amount: gain.amount,
         name: isCardLike || isTechTile || isAgentRecall || isPlacement ? gain.name : undefined,
         cardId: cardIdForAggregate,
+        showZero: gain.showZero,
       })
     }
   })
 
-  return Array.from(aggregated.values()).filter(g => g.amount !== 0)
+  return Array.from(aggregated.values()).filter(g => g.amount !== 0 || g.showZero)
 }
 
 /** Net gains and costs per reward type for a turn summary row. */
@@ -1011,6 +1016,7 @@ export function computeTurnGainTotals(gains: Gain[]): TurnGainTotals {
     if (gain.amount === 0) continue
     if (gain.type === RewardType.RETREAT) continue
     if (isTechAcquireOfferGain(gain)) continue
+    if (gain.type === RewardType.TECH_DISCOUNT) continue
 
     if (gain.type === RewardType.INFLUENCE) {
       const factionKey = factionFromInfluenceGainName(gain.name) ?? gain.name
@@ -1151,7 +1157,7 @@ export function splitGainsByCostAndReward(gains: Gain[]): { costs: Gain[]; rewar
   const costs: Gain[] = []
   const rewards: Gain[] = []
   for (const gain of gains) {
-    if (gain.amount === 0) continue
+    if (gain.amount === 0 && !gain.showZero) continue
     // Trashing a card is an effect (reward side), even though the gain amount is negative.
     // Trash is the effect itself, unless it was paid as an arrow cost.
     // A tech tile trashing itself while activating is the activation's input, so keep it
@@ -1165,7 +1171,7 @@ export function splitGainsByCostAndReward(gains: Gain[]): { costs: Gain[]; rewar
       rewards.push({ ...gain, amount: Math.abs(gain.amount) })
       continue
     }
-    if (gain.amount < 0) {
+    if (gain.amount < 0 || (gain.amount === 0 && gain.showZero)) {
       costs.push({ ...gain, amount: Math.abs(gain.amount) })
     } else {
       rewards.push(gain)

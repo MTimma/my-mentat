@@ -336,6 +336,7 @@ export function handleAcquireTech(state: GameState, action: AcquireTechAction): 
   }
 
   const tileSourceId = techTileGainSourceId(tileId)
+  const totalDiscount = discount + pendingDiscount
 
   const gains: Gain[] = [
     ...state.gains,
@@ -349,17 +350,29 @@ export function handleAcquireTech(state: GameState, action: AcquireTechAction): 
       source: GainSource.IX_BOARD,
     },
   ]
-  if (cost > 0) {
+  // Record the discount badge first, then the spice/solari cost (even when a discount
+  // reduces it to 0) so the gains row reads: discount → spice paid → tech tile.
+  if (totalDiscount > 0) {
     gains.push({
       round: state.currentRound,
       playerId,
       sourceId: tileSourceId,
       name: tile.name,
-      amount: -cost,
-      type: paySolariInsteadOfSpice ? RewardType.SOLARI : RewardType.SPICE,
+      amount: -totalDiscount,
+      type: RewardType.TECH_DISCOUNT,
       source: GainSource.IX_BOARD,
     })
   }
+  gains.push({
+    round: state.currentRound,
+    playerId,
+    sourceId: tileSourceId,
+    name: tile.name,
+    amount: cost > 0 ? -cost : 0,
+    type: paySolariInsteadOfSpice ? RewardType.SOLARI : RewardType.SPICE,
+    source: GainSource.IX_BOARD,
+    showZero: cost === 0 && totalDiscount > 0,
+  })
   if (negotiatorsReturned > 0) {
     gains.push({
       round: state.currentRound,

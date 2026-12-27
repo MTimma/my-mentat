@@ -181,6 +181,52 @@ describe('tech tiles reducer', () => {
     expect(after.players[0].tech?.[0]?.id).toBe(TechTileId.HOLTZMAN_ENGINE)
   })
 
+  it('ACQUIRE_TECH with discount records the discount badge and spice cost', () => {
+    const before = roiState({
+      ixBoard: {
+        stacks: [[TechTileId.HOLTZMAN_ENGINE]],
+        nextFaceUpRevealed: {},
+      },
+    })
+    before.players[0].spice = 5
+    const after = handleAcquireTech(before, {
+      type: 'ACQUIRE_TECH',
+      playerId: 0,
+      tileId: TechTileId.HOLTZMAN_ENGINE,
+      stackIndex: 0,
+      negotiatorsReturned: 0,
+      discount: 2,
+      nextFaceUpTileId: TechTileId.ARTILLERY,
+    })
+    expect(after.gains).toContainEqual(
+      expect.objectContaining({ type: RewardType.TECH_DISCOUNT, amount: -2, name: 'Holtzman Engine' })
+    )
+    expect(after.gains).toContainEqual(
+      expect.objectContaining({ type: RewardType.SPICE, amount: -4, name: 'Holtzman Engine' })
+    )
+  })
+
+  it('ACQUIRE_TECH fully discounted records spice 0 so the cost still shows', () => {
+    const before = roiState()
+    before.players[0].spice = 5
+    const after = handleAcquireTech(before, {
+      type: 'ACQUIRE_TECH',
+      playerId: 0,
+      tileId: TechTileId.MINIMIC_FILM,
+      stackIndex: 0,
+      negotiatorsReturned: 0,
+      discount: 2,
+      nextFaceUpTileId: TechTileId.ARTILLERY,
+    })
+    expect(after.players[0].spice).toBe(5)
+    expect(after.gains).toContainEqual(
+      expect.objectContaining({ type: RewardType.TECH_DISCOUNT, amount: -2 })
+    )
+    expect(after.gains).toContainEqual(
+      expect.objectContaining({ type: RewardType.SPICE, amount: 0, showZero: true })
+    )
+  })
+
   it('ACQUIRE_TECH returning 2 negotiators: spice -1, negotiators -2', () => {
     const before = roiState({
       ixBoard: {

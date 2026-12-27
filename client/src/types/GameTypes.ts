@@ -362,6 +362,8 @@ export interface Gain {
   effectId?: string
   /** Trash paid as an arrow cost (left of →), not the effect itself. */
   paidCost?: boolean
+  /** Keep a zero-amount gain visible (e.g. spice cost fully covered by a tech discount). */
+  showZero?: boolean
 }
 
 export enum GainSource {
@@ -763,6 +765,8 @@ export enum RewardType {
   FREIGHTER = 'Freighter',
   TECH = 'Tech',
   NEGOTIATOR = 'Negotiator',
+  /** Rise of Ix — tech acquire discount applied to the spice cost. */
+  TECH_DISCOUNT = 'Tech discount',
   /** Immortality */
   SPECIMEN = 'Specimen',
   RESEARCH = 'Research',

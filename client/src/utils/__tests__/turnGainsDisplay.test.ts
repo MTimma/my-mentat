@@ -969,6 +969,48 @@ describe('turnGainsDisplay', () => {
     expect(groups[1].gains).toHaveLength(3)
   })
 
+  it('keeps a tech discount badge and zero spice cost on the cost side', () => {
+    const gains = [
+      {
+        playerId: 0,
+        source: GainSource.IX_BOARD,
+        sourceId: 0,
+        round: 1,
+        name: 'Minimic Film',
+        amount: 1,
+        type: RewardType.TECH,
+      },
+      {
+        playerId: 0,
+        source: GainSource.IX_BOARD,
+        sourceId: 0,
+        round: 1,
+        name: 'Minimic Film',
+        amount: -2,
+        type: RewardType.TECH_DISCOUNT,
+      },
+      {
+        playerId: 0,
+        source: GainSource.IX_BOARD,
+        sourceId: 0,
+        round: 1,
+        name: 'Minimic Film',
+        amount: 0,
+        type: RewardType.SPICE,
+        showZero: true,
+      },
+    ] as Parameters<typeof splitGainsByCostAndReward>[0]
+
+    const { costs, rewards } = splitGainsByCostAndReward(gains)
+    expect(costs.map(g => g.type)).toEqual([RewardType.TECH_DISCOUNT, RewardType.SPICE])
+    expect(rewards.map(g => g.type)).toEqual([RewardType.TECH])
+
+    expect(aggregateResourceGains(costs)).toEqual([
+      expect.objectContaining({ type: RewardType.TECH_DISCOUNT, amount: 2 }),
+      expect.objectContaining({ type: RewardType.SPICE, amount: 0, showZero: true }),
+    ])
+  })
+
   it('groupGainsBySource groups tech discard and draw under the tile name', () => {
     const gains = [
       {
