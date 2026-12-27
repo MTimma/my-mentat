@@ -339,6 +339,58 @@ describe('buildBirdseyeTurnHistoryGrid', () => {
     expect(turnRows[2].cells[0]?.historyIndex).toBe(10)
   })
 
+  function combatTurn(playerId: number, currentRound = 1): GameState {
+    return row({
+      phase: GamePhase.COMBAT,
+      currentRound,
+      activePlayerId: playerId,
+      currTurn: { playerId, type: TurnType.PASS },
+    })
+  }
+
+  it('marks empty combat seats as not in combat only for players with no combat visit', () => {
+    const history = [
+      row({ historyEntryKind: 'round-start', currentRound: 1, firstPlayerMarker: 0 }),
+      playerTurn(0),
+      playerTurn(1),
+      playerTurn(2),
+      playerTurn(3),
+      row({ historyEntryKind: 'combat', currentRound: 1 }),
+      combatTurn(0),
+      combatTurn(1),
+    ]
+    const grid = buildBirdseyeTurnHistoryGrid(history, playerIds)
+    const combatRow = grid[grid.length - 1]
+    if (combatRow.type !== 'turns') throw new Error('expected turns row')
+    expect(combatRow.cells.map(cell => cell?.playerId ?? null)).toEqual([0, 1, null, null])
+    expect(combatRow.notInCombatColumns).toEqual([false, false, true, true])
+  })
+
+  it('does not mark a wrapped combat participant as not in combat', () => {
+    const history = [
+      row({ historyEntryKind: 'round-start', currentRound: 1, firstPlayerMarker: 2 }),
+      playerTurn(2),
+      playerTurn(3),
+      playerTurn(0),
+      playerTurn(1),
+      row({ historyEntryKind: 'combat', currentRound: 1 }),
+      combatTurn(2),
+      combatTurn(3),
+      combatTurn(0),
+      combatTurn(1),
+    ]
+    const grid = buildBirdseyeTurnHistoryGrid(history, playerIds)
+    const combatBannerIndex = grid.findIndex(
+      rowItem => rowItem.type === 'banner' && rowItem.banner.kind === 'combat'
+    )
+    const combatRows = grid.slice(combatBannerIndex + 1).filter(rowItem => rowItem.type === 'turns')
+    expect(combatRows).toHaveLength(2)
+    for (const combatRow of combatRows) {
+      if (combatRow.type !== 'turns') throw new Error('expected turns row')
+      expect(combatRow.notInCombatColumns).toEqual([false, false, false, false])
+    }
+  })
+
   it('puts the wrap-around 4th turn on the next row with the first-player swimlane empty', () => {
     const history = [
       row({ historyEntryKind: 'round-start', currentRound: 2, firstPlayerMarker: 1 }),

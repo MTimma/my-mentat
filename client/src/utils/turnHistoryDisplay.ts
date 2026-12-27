@@ -201,7 +201,15 @@ export interface BirdseyeHistoryBanner {
 
 export type BirdseyeHistoryGridRow =
   | { type: 'banner'; banner: BirdseyeHistoryBanner }
-  | { type: 'turns'; cells: Array<BirdseyeHistoryCell | null> }
+  | {
+      type: 'turns'
+      cells: Array<BirdseyeHistoryCell | null>
+      /**
+       * Combat rows only: per-column flag for empty seats whose player has no
+       * combat visit anywhere in the section (so they were not in combat).
+       */
+      notInCombatColumns?: boolean[]
+    }
 
 export interface BirdseyeHistoryRoundGroup {
   key: string
@@ -483,7 +491,46 @@ export function buildBirdseyeTurnHistoryGrid(
     placeTurn(index, playerId, false, true)
   }
 
+  /**
+   * A combat section can wrap across several rows. Only flag an empty seat as
+   * "not in combat" when that player has no combat visit anywhere in the
+   * section; players whose visit landed on another row stay blank.
+   */
+  const markCombatSectionSeats = () => {
+    let sectionStart = -1
+    const finalize = (start: number, end: number) => {
+      const participants = new Set<number>()
+      for (let r = start; r < end; r++) {
+        const row = rows[r]
+        if (row.type !== 'turns') continue
+        for (const cell of row.cells) {
+          if (cell) participants.add(cell.playerId)
+        }
+      }
+      for (let r = start; r < end; r++) {
+        const row = rows[r]
+        if (row.type !== 'turns') continue
+        row.notInCombatColumns = row.cells.map((cell, col) => {
+          if (cell) return false
+          const playerId = playerIds[col]
+          return playerId != null && !participants.has(playerId)
+        })
+      }
+    }
+    for (let r = 0; r < rows.length; r++) {
+      const row = rows[r]
+      if (row.type !== 'banner') continue
+      if (sectionStart >= 0) {
+        finalize(sectionStart, r)
+        sectionStart = -1
+      }
+      if (row.banner.kind === 'combat') sectionStart = r + 1
+    }
+    if (sectionStart >= 0) finalize(sectionStart, rows.length)
+  }
+
   flush()
+  markCombatSectionSeats()
   return rows
 }
 

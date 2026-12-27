@@ -382,18 +382,26 @@ export function BirdseyeTurnHistoryGrid({
                     {row.cells.map((cell, colIndex) => {
                       if (!cell) {
                         const emptyPlayer = playerById.get(playerIds[colIndex])
+                        const notInCombat = row.notInCombatColumns?.[colIndex] ?? false
                         return (
                           <div
                             key={`empty-${group.key}-${rowIndex}-${colIndex}`}
                             className={[
                               'birdseye-turn-history__cell',
                               'birdseye-turn-history__cell--empty',
+                              notInCombat ? 'birdseye-turn-history__cell--not-in-combat' : '',
                               emptyPlayer ? `birdseye-turn-history__cell--${emptyPlayer.color}` : '',
                             ]
                               .filter(Boolean)
                               .join(' ')}
                             role="gridcell"
-                          />
+                          >
+                            {notInCombat ? (
+                              <span className="birdseye-turn-history__not-in-combat">
+                                not in combat
+                              </span>
+                            ) : null}
+                          </div>
                         )
                       }
                       const turn = turnAtIndex(
