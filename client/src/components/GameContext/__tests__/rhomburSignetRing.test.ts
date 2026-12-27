@@ -113,7 +113,13 @@ describe('Prince Rhombur signet ring (OR: buy tech or negotiator)', () => {
       optionIndex: acquireIndex,
     })
 
-    expect(s.pendingAcquireTech).toEqual(expect.objectContaining({ playerId: 0, discount: 0 }))
+    expect(s.pendingAcquireTech).toEqual(
+      expect.objectContaining({
+        playerId: 0,
+        discount: 0,
+        source: expect.objectContaining({ name: 'Signet Ring' }),
+      })
+    )
     expect(s.players[0].negotiatorsOnIx ?? 0).toBe(0)
     expect(s.currTurn?.pendingChoices?.some(c => c.prompt === 'Signet Ring')).toBe(false)
   })

@@ -202,6 +202,28 @@
   text-overflow: ellipsis;
 }
 
+/* Acquired tech tile: face-up tile art before the tile name. */
+.turn-gain-tech-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.turn-gain-tech-title-icon {
+  width: 16px;
+  height: 16px;
+  object-fit: cover;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.turn-gain-tech-title-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .turn-gain-card-title-zoom-src,
 .turn-gain-tech-title-zoom-src {
   position: absolute;
@@ -416,7 +438,17 @@
   line-height: 1.2;
   display: inline-flex;
   align-items: center;
-  gap: 0.25em;
+  gap: 0;
+}
+
+/* Nudge the label up so its glyphs sit level with the agent/group icon. */
+.turn-gain-source-title-text {
+  position: relative;
+  top: -1px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .turn-gain-source-title-icon {
@@ -424,6 +456,8 @@
   height: 1.1em;
   object-fit: contain;
   flex-shrink: 0;
+  /* Margin (not flex gap) so the space also shows in -webkit-box gains layouts. */
+  margin-right: 0.5em;
 }
 
 .turn-gain-source-title--tech {

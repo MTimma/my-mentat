@@ -301,6 +301,7 @@ const CombatPhaseOverlay: React.FC<CombatPhaseOverlayProps> = ({
                         <TurnGainsDisplay
                           gains={conflictRewards}
                           playerId={playerId}
+                          leaderName={entry.player.leader.name}
                           showSourceTitles={false}
                           inlineTrash
                           resolveCard={
@@ -320,6 +321,7 @@ const CombatPhaseOverlay: React.FC<CombatPhaseOverlayProps> = ({
                                 key={row.cardId}
                                 gains={row.effectGains}
                                 playerId={playerId}
+                                leaderName={entry.player.leader.name}
                                 showSourceTitles
                                 inlineTrash
                                 resolveCard={

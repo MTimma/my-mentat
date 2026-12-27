@@ -364,6 +364,14 @@ export interface Gain {
   paidCost?: boolean
   /** Keep a zero-amount gain visible (e.g. spice cost fully covered by a tech discount). */
   showZero?: boolean
+  /**
+   * Ix tech purchase source (signet ring, board space, …) so the gains row can
+   * title itself after the source and show its icon instead of "Tech acquired".
+   */
+  acquireSource?: {
+    kind: 'board-space' | 'signet-ring' | 'other'
+    label: string
+  }
 }
 
 export enum GainSource {
@@ -937,6 +945,8 @@ export interface GameState {
     discount: number
     /** Appropriate: pay tile cost in Solari at 1:1 instead of spice. */
     paySolariInsteadOfSpice?: boolean
+    /** Source that granted the acquire (signet ring, board space, …) for gains attribution. */
+    source?: { type: GainSource; id: number; name: string }
   } | null
   /** Rise of Ix — Heighliner spice discount for active player this turn (Guild Accord). */
   heighlinerDiscountThisTurn?: Record<number, number>

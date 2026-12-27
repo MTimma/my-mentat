@@ -10,6 +10,7 @@ import {
   getLivePlayerTurnNumber,
   getPlayerTurnNumber,
   getRoundStartLabel,
+  getTurnActionAgentIcon,
   getTurnActionLabel,
   getBirdseyeHistoryCellParts,
   buildBirdseyeTurnHistoryGrid,
@@ -185,6 +186,37 @@ describe('turnHistoryDisplay', () => {
         })
       )
     ).toBe(space.name)
+  })
+
+  it('getTurnActionAgentIcon returns the space agent icon for agent turns', () => {
+    const space = BOARD_SPACES.find(candidate => candidate.id === 9)!
+    expect(
+      getTurnActionAgentIcon(
+        row({
+          phase: GamePhase.PLAYER_TURNS,
+          currTurn: { playerId: 0, type: TurnType.ACTION, agentSpaceId: space.id },
+        })
+      )
+    ).toBe(space.agentIcon)
+  })
+
+  it('getTurnActionAgentIcon is null for reveal/pass/combat turns', () => {
+    expect(
+      getTurnActionAgentIcon(
+        row({
+          phase: GamePhase.PLAYER_TURNS,
+          currTurn: { playerId: 0, type: TurnType.REVEAL },
+        })
+      )
+    ).toBeNull()
+    expect(
+      getTurnActionAgentIcon(
+        row({
+          phase: GamePhase.COMBAT,
+          currTurn: { playerId: 0, type: TurnType.ACTION, agentSpaceId: 9 },
+        })
+      )
+    ).toBeNull()
   })
 
   it('getTurnActionLabel returns Reveal for reveal turns', () => {

@@ -8,6 +8,7 @@ import {
   discardedOrTrashedCardLabel,
   freighterAdvanceIconCount,
   freighterRecallStepOrdinal,
+  getGainGroupAgentIcon,
   getGainGroupIcon,
   getCombatSourceContributions,
   getPersuasionSourceContributions,
@@ -36,7 +37,9 @@ import {
   getFactionBumpIcon,
 } from '../../utils/influenceDisplay'
 import { getRewardDisplayName, getRewardIcon } from '../../utils/rewardIcons'
+import { getAgentIconImage } from '../../utils/agentIconDisplay'
 import { getTechTileByName } from '../../data/techTiles'
+import { getLeaderImage } from '../../data/leaders'
 import AgentIcon from '../AgentIcon/AgentIcon'
 import DreadnoughtIcon from '../DreadnoughtIcon/DreadnoughtIcon'
 import FreighterIcon from '../FreighterIcon/FreighterIcon'
@@ -78,14 +81,36 @@ function distinctCardCopyCount(gains: Gain[]): number {
   return ids.size
 }
 
-function renderSourceGroupTitle(group: TurnGainSourceGroup, title: string) {
+function renderSourceGroupTitle(
+  group: TurnGainSourceGroup,
+  title: string,
+  leader?: { name: string; image?: string }
+) {
   const groupIcon = getGainGroupIcon({ ...group, title })
+  const agentIcon = getAgentIconImage(getGainGroupAgentIcon(group))
+  // The signet ring icon stands in for the leader's ability — zoom to the leader card.
+  const ringLeaderImage = groupIcon === '/icon/ring.png' ? leader?.image : undefined
+  const ringTitle = ringLeaderImage ? withImageZoomHint(leader?.name) : title
   return (
-    <span className="turn-gain-source-title" title={title}>
-      {groupIcon ? (
-        <img src={groupIcon} alt="" className="turn-gain-source-title-icon" aria-hidden="true" />
+    <span className="turn-gain-source-title" title={ringTitle}>
+      {agentIcon ? (
+        <img
+          src={agentIcon}
+          alt=""
+          className="turn-gain-source-title-icon turn-gain-source-title-icon--agent"
+          aria-hidden="true"
+        />
       ) : null}
-      {sourceTitleText(title)}
+      {groupIcon ? (
+        <img
+          src={groupIcon}
+          alt=""
+          className="turn-gain-source-title-icon"
+          aria-hidden="true"
+          data-preview-src={ringLeaderImage}
+        />
+      ) : null}
+      <span className="turn-gain-source-title-text">{sourceTitleText(title)}</span>
     </span>
   )
 }
@@ -97,6 +122,8 @@ export interface TurnGainsDisplayProps {
   playerId?: number
   /** When set, tints agent/dreadnought icons by assigned seat color. */
   playerColor?: PlayerColor
+  /** Leader name for the seat — the signet ring source icon zooms to this leader card. */
+  leaderName?: string
   /** Each source group shows a short title above its cost → reward row. */
   showSourceTitles?: boolean
   /** Net summary row (turn history). */
@@ -146,6 +173,7 @@ const TurnGainsDisplay: React.FC<TurnGainsDisplayProps> = ({
   className = '',
   playerId = 0,
   playerColor,
+  leaderName,
   showSourceTitles = true,
   showTotals = false,
   totalsOnly = false,
@@ -161,6 +189,10 @@ const TurnGainsDisplay: React.FC<TurnGainsDisplayProps> = ({
   compactConflictTitles = false,
   onEditDeployment,
 }) => {
+  const leader = useMemo(
+    () => (leaderName ? { name: leaderName, image: getLeaderImage(leaderName) } : undefined),
+    [leaderName]
+  )
   const deployedCount = Math.max(0, troopsDeployedToConflict)
   const dreadnoughtsDeployed = Math.max(0, dreadnoughtsDeployedToConflict)
   const specimensDeployed = Math.max(0, specimensDeployedToConflict)
@@ -332,12 +364,12 @@ const TurnGainsDisplay: React.FC<TurnGainsDisplayProps> = ({
           <img
             src={image}
             alt=""
-            className="turn-gain-tech-title-zoom-src"
+            className="turn-gain-tech-title-icon"
             draggable={false}
             data-preview-src={image}
           />
         ) : null}
-        {label}
+        <span className="turn-gain-tech-title-label">{label}</span>
       </span>
     )
   }
@@ -1138,7 +1170,7 @@ const TurnGainsDisplay: React.FC<TurnGainsDisplayProps> = ({
               .join(' ')}
           >
             {(showSourceTitles || revealPooledTotals) && displayedTitle && !isInlineDiscards
-              ? renderSourceGroupTitle(group, displayedTitle)
+              ? renderSourceGroupTitle(group, displayedTitle, leader)
               : null}
             {selfTrashGains.length > 0 ? (
               <div className="turn-gains-side turn-gains-side--trash-inline turn-gain-self-trash-row">

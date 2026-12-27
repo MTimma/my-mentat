@@ -11,6 +11,7 @@ import {
 } from '../TurnHistoryEditButton'
 import { TurnHistoryDebugButton } from '../TurnHistoryDebugButton'
 import { EndgameAnalyticsButton } from '../EndgameOverlay/EndgameAnalyticsButton'
+import AgentIcon from '../AgentIcon/AgentIcon'
 import {
   birdseyeRoundGroupContainsIndex,
   buildBirdseyeTurnHistoryGrid,
@@ -18,11 +19,13 @@ import {
   findBirdseyeVerticalNeighbor,
   getBirdseyeHistoryCellParts,
   getHistoryRowLabel,
+  getTurnActionAgentIcon,
   groupBirdseyeHistoryRounds,
   isGamePastSetup,
   type BirdseyeHistoryCell,
 } from '../../utils/turnHistoryDisplay'
 import { BirdseyeLaneScrollbar, useScrollOverflowFades } from './CombatSeatTurnChrome'
+import { getAgentIconImage } from '../../utils/agentIconDisplay'
 
 function turnAtIndex(
   history: GameState[],
@@ -407,6 +410,14 @@ export function BirdseyeTurnHistoryGrid({
                       const isEditingCell = cell.isLive && Boolean(redo?.editing)
                       const displayParts = isEditingCell ? { action: 'edit' } : parts
                       const player = playerById.get(cell.playerId)
+                      const agentIcon =
+                        !isEditingCell && turn && player && getTurnActionAgentIcon(turn) ? (
+                          <AgentIcon
+                            playerId={player.id}
+                            color={player.color}
+                            className="birdseye-turn-history__agent-icon"
+                          />
+                        ) : null
                       const isViewing = cell.isLive
                         ? !isViewingHistory
                         : viewingTurnIndex === cell.historyIndex
@@ -447,9 +458,28 @@ export function BirdseyeTurnHistoryGrid({
                             ref={isViewing ? activeCellRef : undefined}
                           >
                             {displayParts.played ? (
-                              <span className="birdseye-turn-history__played">{displayParts.played}</span>
+                              <span className="birdseye-turn-history__played">
+                                {agentIcon}
+                                {displayParts.played}
+                              </span>
                             ) : null}
-                            <span className="birdseye-turn-history__action">{displayParts.action}</span>
+                            <span className="birdseye-turn-history__action">
+                              {!isEditingCell && turn
+                                ? (() => {
+                                    const iconSrc = getAgentIconImage(getTurnActionAgentIcon(turn))
+                                    return iconSrc ? (
+                                      <img
+                                        src={iconSrc}
+                                        alt=""
+                                        className="birdseye-turn-history__action-icon"
+                                        aria-hidden="true"
+                                        draggable={false}
+                                      />
+                                    ) : null
+                                  })()
+                                : null}
+                              {displayParts.action}
+                            </span>
                           </button>
                         </div>
                       )

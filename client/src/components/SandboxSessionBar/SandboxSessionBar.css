@@ -6,12 +6,8 @@
   padding: 8px 12px;
   flex-shrink: 0;
   box-sizing: border-box;
-  background: linear-gradient(
-    180deg,
-    rgba(255, 215, 0, 0.1) 0%,
-    rgba(10, 12, 18, 0.55) 100%
-  );
-  border-bottom: 1px solid rgba(255, 215, 0, 0.28);
+  background: linear-gradient(180deg, #2e2e2e 0%, #1f1f1f 100%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
   color: #f0e6d4;
   z-index: 20;
 }
@@ -67,7 +63,7 @@
   box-sizing: border-box;
   min-height: 2rem;
   border-radius: 6px;
-  border: 1px solid rgba(255, 248, 232, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.28);
   background: rgba(0, 0, 0, 0.45);
   color: #fff8e8;
   font-size: 0.82rem;
@@ -81,8 +77,8 @@
 }
 
 .sandbox-session-bar__round-btn:hover:not(:disabled) {
-  border-color: rgba(255, 215, 0, 0.55);
-  color: #ffd700;
+  border-color: rgba(255, 255, 255, 0.4);
+  color: #fff;
 }
 
 .sandbox-session-bar__round-btn:disabled {
@@ -95,7 +91,7 @@
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: rgba(255, 248, 232, 0.78);
+  color: rgba(255, 255, 255, 0.78);
 }
 
 .sandbox-session-bar__select {
@@ -106,7 +102,7 @@
   min-height: 2rem;
   padding: 0.3rem 1.7rem 0.3rem 0.45rem;
   border-radius: 6px;
-  border: 1px solid rgba(255, 248, 232, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.28);
   background-color: rgba(0, 0, 0, 0.45);
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath fill='%23fff8e8' d='M1.2 1.4L6 6.2l4.8-4.8'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
@@ -156,7 +152,7 @@
 .sandbox-session-bar__btn {
   padding: 7px 12px;
   border-radius: 6px;
-  border: 1px solid rgba(255, 248, 232, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.3);
   background: transparent;
   color: #fff8e8;
   font-size: 0.8rem;
@@ -166,13 +162,13 @@
 }
 
 .sandbox-session-bar__btn:hover {
-  border-color: rgba(255, 215, 0, 0.55);
-  color: #ffd700;
+  border-color: rgba(255, 255, 255, 0.4);
+  color: #fff;
 }
 
 .sandbox-session-bar__btn--primary {
-  background: #ffd700;
-  border-color: #ffd700;
+  background: #d0d0d0;
+  border-color: #d0d0d0;
   color: #000;
 }
 
@@ -211,8 +207,8 @@
 .sandbox-session-bar--docked {
   padding: 8px 8px 6px;
   z-index: auto;
-  border-bottom: 1px solid rgba(255, 215, 0, 0.22);
-  background: rgba(0, 0, 0, 0.28);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  background: #2e2e2e;
 }
 
 .sandbox-session-bar--docked .sandbox-session-bar__row {
@@ -272,8 +268,8 @@
 .image-board__play-area-top-slot .sandbox-session-bar {
   padding: 6px 8px;
   gap: 6px;
-  border-bottom: 1px solid rgba(255, 215, 0, 0.22);
-  background: rgba(0, 0, 0, 0.28);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  background: #2e2e2e;
 }
 
 .image-board__play-area-top-slot .sandbox-session-bar__row {

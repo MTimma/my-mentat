@@ -28,7 +28,7 @@
   position: absolute;
   left: 0;
   width: 6px;
-  background: rgba(212, 177, 106, 0.4);
+  background: rgba(255, 255, 255, 0.3);
   border-radius: 999px;
 }
 
@@ -787,7 +787,7 @@
 }*/
 
 /*
- * Desktop column: stacked gain boxes. Leftover height after gains
+ * Desktop column: a full-width source list. Leftover height after gains
  * is the per-seat play area, not an empty gains column.
  */
 .combat-area-cluster--column .birdseye-seat-gains .turn-gains-display {
@@ -796,18 +796,25 @@
   flex-wrap: nowrap;
   align-items: stretch;
   align-content: start;
-  gap: 0.22rem;
+  gap: 0;
   width: 100%;
   max-width: 100%;
   min-width: 0;
   font-size: 0.86em;
 }
 
+/*
+ * Desktop column: source title sits inline with its gain when it fits; if the
+ * name would be cut short, it wraps above the gain. Full-width textbook
+ * borders separate the rows.
+ */
 .combat-area-cluster--column .birdseye-seat-gains .turn-gain-source-group {
   display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 0.12rem;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.3rem;
   width: 100%;
   max-width: 100%;
   min-width: 0;
@@ -815,35 +822,39 @@
   max-height: none;
   overflow: hidden;
   box-sizing: border-box;
-  padding: 0.1rem 0.22rem 0.12rem;
-  border-radius: 0;
+  padding: 0.06rem 0.3rem;
   border: 0;
+  border-bottom: 1px solid rgba(255, 248, 232, 0.06);
+  border-radius: 0;
   background: transparent;
   box-shadow: none;
 }
 
+/* Close the table at the top: the first gain row also gets a top line. */
+.combat-area-cluster--column .birdseye-seat-gains .turn-gain-source-group:first-child {
+  border-top: 1px solid rgba(255, 248, 232, 0.06);
+}
+
 .combat-area-cluster--column .birdseye-seat-gains .turn-gain-source-title {
-  flex: 0 0 auto;
+  flex: 0 1 auto;
   min-width: 0;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 1;
-  white-space: normal;
+  max-width: 100%;
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
   overflow: hidden;
-  text-overflow: ellipsis;
   font-size: 0.58rem;
   font-weight: 600;
   letter-spacing: 0;
-  line-height: 1.15;
+  line-height: 1.05;
   text-transform: none;
   opacity: 0.78;
 }
 
 .combat-area-cluster--column .birdseye-seat-gains .turn-gain-source-flow {
-  flex: 0 0 auto;
+  flex: 0 1 auto;
   flex-wrap: wrap;
-  align-content: start;
-  width: 100%;
+  align-items: center;
   max-width: 100%;
   min-width: 0;
   overflow: hidden;
@@ -863,8 +874,9 @@
   flex-wrap: wrap;
   align-items: center;
   align-content: start;
+  justify-content: flex-end;
   gap: 4px;
-  flex: 1 0 auto;
+  flex: 0 1 auto;
   max-width: 100%;
 }
 
@@ -2385,8 +2397,8 @@
   min-height: 0;
   min-width: 0;
   pointer-events: auto;
-  border-bottom: 1px solid rgba(255, 248, 232, 0.16);
-  background: rgba(8, 7, 6, 0.55);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+  background: #262626;
 }
 
 /* Once dragged, the log keeps the chosen height instead of shrinking. */
@@ -2425,7 +2437,7 @@
 
 .resize-handle.birdseye-resize-handle--history::after {
   height: 2px;
-  background: rgba(255, 248, 232, 0.28);
+  background: rgba(255, 255, 255, 0.28);
 }
 
 /* Center grip so the boundary reads as a resize line, not a plain border. */
@@ -2438,7 +2450,7 @@
   height: 3px;
   transform: translate(-50%, -50%);
   border-radius: 999px;
-  background: rgba(255, 248, 232, 0.36);
+  background: rgba(255, 255, 255, 0.36);
   box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.45);
   transition: background 120ms ease, box-shadow 120ms ease;
 }
@@ -2446,8 +2458,8 @@
 .birdseye-resize-handle--history:hover::before,
 .birdseye-resize-handle--history:focus-visible::before,
 .birdseye-resize-handle--history.resize-handle--dragging::before {
-  background: rgba(212, 177, 106, 0.95);
-  box-shadow: 0 0 6px rgba(212, 177, 106, 0.6);
+  background: rgba(255, 255, 255, 0.7);
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.4);
 }
 
 .birdseye-turn-history {
@@ -2463,7 +2475,8 @@
   flex-shrink: 0;
   gap: 0.35rem;
   padding: 0.18rem 0.35rem;
-  border-bottom: 1px solid rgba(255, 248, 232, 0.12);
+  background: #3a3a3a;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
 }
 
 .birdseye-turn-history__header-actions {
@@ -2540,9 +2553,9 @@
   margin: 0;
   padding: 0.22rem 0.4rem;
   border: 0;
-  border-bottom: 1px solid rgba(255, 248, 232, 0.1);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 0;
-  background: rgba(255, 248, 232, 0.05);
+  background: rgba(255, 255, 255, 0.05);
   color: var(--chrome-text-muted, #d4c4a8);
   font: inherit;
   font-size: 0.58rem;
@@ -2566,27 +2579,27 @@
   position: sticky;
   top: 0;
   z-index: 5;
-  background: rgba(14, 12, 10, 0.96);
+  background: rgba(23, 23, 23, 0.96);
 }
 
 .birdseye-turn-history__banner--viewing {
-  background: var(--chrome-accent-muted, rgba(212, 177, 106, 0.22));
+  background: #333333;
   color: var(--chrome-text-strong, #fff8e8);
 }
 
 .birdseye-turn-history__banner--round-start.birdseye-turn-history__banner--viewing,
 .birdseye-turn-history__banner--setup.birdseye-turn-history__banner--viewing,
 .birdseye-turn-history__banner--endgame.birdseye-turn-history__banner--viewing {
-  background: rgba(48, 40, 22, 0.98);
+  background: #2a2a2a;
 }
 
 .birdseye-turn-history__banner:hover {
   border-color: transparent;
-  border-bottom-color: rgba(255, 248, 232, 0.1);
+  border-bottom-color: rgba(255, 255, 255, 0.1);
 }
 
 .birdseye-turn-history__banner:hover:not(.birdseye-turn-history__banner--viewing) {
-  box-shadow: inset 0 0 0 1px rgba(255, 248, 232, 0.16);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
 }
 
 button.birdseye-turn-history__banner,
@@ -2620,9 +2633,9 @@ button.birdseye-turn-history__cell {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid var(--chrome-border-accent);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 3px;
-  background: var(--chrome-accent-subtle);
+  background: #2e2e2e;
   color: var(--chrome-text-strong, #fff8e8);
   cursor: pointer;
   opacity: 0;
@@ -2637,8 +2650,8 @@ button.birdseye-turn-history__cell {
 }
 
 .birdseye-turn-history__cell-edit:hover {
-  background: var(--chrome-accent-hover);
-  border-color: var(--chrome-border-accent-strong);
+  background: #3a3a3a;
+  border-color: rgba(255, 255, 255, 0.24);
 }
 
 .birdseye-turn-history__cell-edit .turn-history-action-icon--edit {
@@ -2678,10 +2691,10 @@ button.birdseye-turn-history__cell {
   margin: 0;
   padding: 0.16rem 0.32rem 0.18rem;
   border: 0;
-  border-right: 1px solid rgba(255, 248, 232, 0.08);
-  border-bottom: 1px solid rgba(255, 248, 232, 0.06);
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
   border-radius: 0;
-  background-color: var(--player-tint, transparent);
+  background-color: #404040;
   color: inherit;
   font: inherit;
   font-size: 0.68rem;
@@ -2693,8 +2706,8 @@ button.birdseye-turn-history__cell {
 
 .birdseye-turn-history__cell--empty {
   min-height: 1.7rem;
-  border-right: 1px solid rgba(255, 248, 232, 0.08);
-  border-bottom: 1px solid rgba(255, 248, 232, 0.06);
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
 }
 
 .birdseye-turn-history__cell-wrap:last-child .birdseye-turn-history__cell,
@@ -2704,12 +2717,12 @@ button.birdseye-turn-history__cell {
 
 .birdseye-turn-history__cell:hover {
   border-color: transparent;
-  border-right-color: rgba(255, 248, 232, 0.08);
-  border-bottom-color: rgba(255, 248, 232, 0.06);
+  border-right-color: rgba(255, 255, 255, 0.08);
+  border-bottom-color: rgba(255, 255, 255, 0.06);
 }
 
 .birdseye-turn-history__row .birdseye-turn-history__cell:hover:not(.birdseye-turn-history__cell--viewing):not(.birdseye-turn-history__cell--empty) {
-  box-shadow: inset 0 0 0 1px rgba(255, 248, 232, 0.18);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
 }
 
 .birdseye-turn-history__cell:focus,
@@ -2721,19 +2734,23 @@ button.birdseye-turn-history__cell {
 
 .birdseye-turn-history__cell:focus-visible:not(.birdseye-turn-history__cell--viewing):not(.birdseye-turn-history__cell--empty),
 .birdseye-turn-history__banner:focus-visible:not(.birdseye-turn-history__banner--viewing) {
-  box-shadow: inset 0 0 0 1px rgba(255, 248, 232, 0.18);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
 }
 
 .birdseye-turn-history__cell--viewing {
-  background-color: rgba(255, 215, 0, 0.28);
+  background-color: #4a4a4a;
   background-image: none;
-  outline: 1px solid rgba(255, 215, 0, 0.55);
+  outline: 1px solid rgba(255, 255, 255, 0.3);
   outline-offset: -1px;
   color: var(--chrome-text-strong, #fff8e8);
 }
 
+.birdseye-turn-history__cell--viewing .birdseye-turn-history__played {
+  color: #d0d0d0;
+}
+
 .birdseye-turn-history__cell--live:not(.birdseye-turn-history__cell--viewing) {
-  outline: 1px dashed rgba(255, 248, 232, 0.22);
+  outline: 1px dashed rgba(255, 255, 255, 0.22);
   outline-offset: -1px;
 }
 
@@ -2757,12 +2774,27 @@ button.birdseye-turn-history__cell {
 
 .birdseye-turn-history__played {
   font-weight: 650;
-  color: #c4b6a6;
+  color: #b0b0b0;
+}
+
+.birdseye-turn-history__agent-icon.agent:not(.agent--dreadnought) {
+  width: 11px;
+  height: 14px;
+  vertical-align: -0.15em;
+  margin-right: 0.22em;
 }
 
 .birdseye-turn-history__action {
   color: var(--chrome-text-muted, #d4c4a8);
   font-size: 0.6rem;
+}
+
+.birdseye-turn-history__action-icon {
+  width: 0.95em;
+  height: 0.95em;
+  object-fit: contain;
+  vertical-align: -0.12em;
+  margin-right: 0.22em;
 }
 
 .birdseye-turn-history__cell--viewing .birdseye-turn-history__action,

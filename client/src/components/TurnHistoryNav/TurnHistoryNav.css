@@ -30,9 +30,9 @@
   border-radius: 6px;
   cursor: pointer;
   flex-shrink: 0;
-  background: var(--chrome-accent-subtle);
-  color: var(--chrome-text-strong);
-  border: 1px solid var(--chrome-border-accent);
+  background: transparent;
+  color: #d0d0d0;
+  border: 1px solid transparent;
   transition:
     background 0.2s,
     border-color 0.2s,
@@ -41,12 +41,12 @@
 }
 
 .turn-history-nav-btn:hover:not(:disabled) {
-  background: var(--chrome-accent-hover);
-  border-color: var(--chrome-border-accent-strong);
+  background: rgba(255, 255, 255, 0.08);
+  border-color: transparent;
 }
 
 .turn-history-nav-btn:hover:disabled {
-  border-color: var(--chrome-border-accent);
+  border-color: transparent;
 }
 
 .turn-history-nav-btn:focus,

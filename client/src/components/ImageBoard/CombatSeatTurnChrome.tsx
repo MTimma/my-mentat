@@ -564,6 +564,7 @@ export function BirdseyeLaneScrollbar({
 export function BirdseyeSeatGains({
   playerId,
   playerColor,
+  leaderName,
   gains,
   troopsDeployed = 0,
   dreadnoughtsDeployed = 0,
@@ -579,6 +580,8 @@ export function BirdseyeSeatGains({
 }: {
   playerId: number
   playerColor?: PlayerColor
+  /** Seat leader — the signet ring source icon zooms to this leader card. */
+  leaderName?: string
   gains: Gain[]
   troopsDeployed?: number
   dreadnoughtsDeployed?: number
@@ -623,6 +626,7 @@ export function BirdseyeSeatGains({
           gains={displayGains}
           playerId={playerId}
           playerColor={playerColor}
+          leaderName={leaderName}
           showSourceTitles={showSourceTitles && !totalsOnly}
           compactConflictTitles={compactConflictTitles}
           showTotals={showTotals}

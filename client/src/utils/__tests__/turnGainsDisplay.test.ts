@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { FactionType, GainSource, RewardType, TurnType } from '../../types/GameTypes'
+import { AgentIcon, FactionType, GainSource, RewardType, TurnType } from '../../types/GameTypes'
 import { TechTileId, techTileGainSourceId } from '../../data/techTiles'
 import {
   compactBirdseyeGainTitle,
@@ -37,6 +37,7 @@ import {
   ACQUIRE_GROUP_TITLE,
   TECH_ACQUIRE_GROUP_TITLE,
   getGainGroupIcon,
+  getGainGroupAgentIcon,
   excludeRetreatAllowanceGains,
   isRevealPooledRewardType,
   splitRevealPooledGains,
@@ -260,6 +261,68 @@ describe('turnGainsDisplay', () => {
       type: RewardType.TRASH,
       cardId: trashedId,
     })
+  })
+
+  it('reports the board-space agent icon for a gain group', () => {
+    const groups = groupGainsBySource([
+      {
+        playerId: 0,
+        source: GainSource.BOARD_SPACE,
+        sourceId: 9,
+        round: 1,
+        name: 'High Council',
+        amount: 2,
+        type: RewardType.PERSUASION,
+      },
+    ])
+    expect(getGainGroupAgentIcon(groups[0])).toBe(AgentIcon.LANDSRAAD)
+  })
+
+  it('reports no agent icon for non-board-space gain groups', () => {
+    const groups = groupGainsBySource([
+      {
+        playerId: 0,
+        source: GainSource.CARD,
+        sourceId: 1,
+        round: 1,
+        name: 'Signet Ring',
+        amount: 1,
+        type: RewardType.SOLARI,
+      },
+    ])
+    expect(getGainGroupAgentIcon(groups[0])).toBeNull()
+  })
+
+  it('reports the space symbol for a High Council seat group titled after the space', () => {
+    const groups = groupGainsBySource([
+      {
+        playerId: 0,
+        source: GainSource.HIGH_COUNCIL,
+        sourceId: 0,
+        round: 1,
+        name: 'High Council Seat',
+        amount: 2,
+        type: RewardType.PERSUASION,
+      },
+    ])
+    expect(groups[0].title).toBe('High Council')
+    expect(getGainGroupAgentIcon(groups[0])).toBe(AgentIcon.LANDSRAAD)
+  })
+
+  it('does not label a Foldspace card group with the Foldspace space symbol', () => {
+    const groups = groupGainsBySource([
+      {
+        playerId: 0,
+        source: GainSource.CARD,
+        sourceId: 401,
+        round: 1,
+        name: 'Foldspace',
+        amount: 1,
+        type: RewardType.DRAW,
+      },
+    ])
+    expect(groups[0].title).toBe('Foldspace')
+    expect(getGainGroupAgentIcon(groups[0])).toBeNull()
   })
 
   it('keeps a board-space arrow effect on its own row: trash cost, draw reward', () => {
@@ -967,6 +1030,53 @@ describe('turnGainsDisplay', () => {
     expect(groups[0].gains).toHaveLength(3)
     expect(groups[1].title).toBe(TECH_ACQUIRE_GROUP_TITLE)
     expect(groups[1].gains).toHaveLength(3)
+  })
+
+  it('titles an Ix tech purchase after its acquire source and shows the source icon', () => {
+    const signetGains = [
+      {
+        playerId: 0,
+        source: GainSource.IX_BOARD,
+        sourceId: techTileGainSourceId(TechTileId.WINDTRAPS),
+        round: 1,
+        name: 'Windtraps',
+        amount: 1,
+        type: RewardType.TECH,
+        acquireSource: { kind: 'signet-ring' as const, label: 'Signet Ring' },
+      },
+      {
+        playerId: 0,
+        source: GainSource.IX_BOARD,
+        sourceId: techTileGainSourceId(TechTileId.WINDTRAPS),
+        round: 1,
+        name: 'Windtraps',
+        amount: -2,
+        type: RewardType.SPICE,
+        acquireSource: { kind: 'signet-ring' as const, label: 'Signet Ring' },
+      },
+    ] as Parameters<typeof groupGainsBySource>[0]
+
+    const signetGroups = groupGainsBySource(signetGains)
+    expect(signetGroups).toHaveLength(1)
+    expect(signetGroups[0].title).toBe('Signet Ring')
+    expect(getGainGroupIcon(signetGroups[0])).toBe('/icon/ring.png')
+
+    const boardGains = [
+      {
+        playerId: 0,
+        source: GainSource.IX_BOARD,
+        sourceId: techTileGainSourceId(TechTileId.WINDTRAPS),
+        round: 1,
+        name: 'Windtraps',
+        amount: 1,
+        type: RewardType.TECH,
+        acquireSource: { kind: 'board-space' as const, label: 'Tech Negotiation' },
+      },
+    ] as Parameters<typeof groupGainsBySource>[0]
+
+    const boardGroups = groupGainsBySource(boardGains)
+    expect(boardGroups[0].title).toBe('Tech Negotiation')
+    expect(getGainGroupAgentIcon(boardGroups[0])).toBe(AgentIcon.LANDSRAAD)
   })
 
   it('keeps a tech discount badge and zero spice cost on the cost side', () => {

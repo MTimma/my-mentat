@@ -258,6 +258,16 @@
   text-overflow: ellipsis;
 }
 
+/* Agent symbol required by the board space named in a history row. */
+.turn-history-space-icon {
+  width: 1em;
+  height: 1em;
+  object-fit: contain;
+  vertical-align: -0.12em;
+  margin-right: 0.32em;
+  flex-shrink: 0;
+}
+
 .turn-history-card-thumb {
   flex: 0 0 auto;
   display: inline-flex;
@@ -421,9 +431,9 @@
 .turn-history-icon-btn--details,
 .turn-history-icon-btn--theme,
 .turn-history-icon-btn--analytics {
-  background: var(--chrome-accent-subtle);
-  color: var(--chrome-text-strong);
-  border: 1px solid var(--chrome-border-accent);
+  background: transparent;
+  color: #d0d0d0;
+  border: 1px solid transparent;
 }
 
 .turn-history-theme-btn-label {
@@ -435,8 +445,8 @@
 .turn-history-icon-btn--details:hover,
 .turn-history-icon-btn--theme:hover,
 .turn-history-icon-btn--analytics:hover {
-  background: var(--chrome-accent-hover);
-  border-color: var(--chrome-border-accent-strong);
+  background: rgba(255, 255, 255, 0.08);
+  border-color: transparent;
 }
 
 .turn-history-icon-btn--details:focus,
@@ -460,26 +470,22 @@
 }
 
 .turn-history-icon-btn--undo {
-  background: var(--chrome-danger-bg);
-  color: var(--chrome-danger);
-  border: 1px solid var(--chrome-danger-border);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.1),
-    0 1px 3px rgba(0, 0, 0, 0.28);
+  background: transparent;
+  color: #d0d0d0;
+  border: 1px solid transparent;
+  box-shadow: none;
 }
 
 .turn-history-icon-btn--undo:hover:not(:disabled) {
-  background: var(--chrome-danger-hover-bg);
-  color: var(--chrome-danger-text);
-  border-color: var(--chrome-danger-hover-border);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.1),
-    0 2px 8px rgba(0, 0, 0, 0.28);
-  transform: translateY(-1px);
+  background: rgba(255, 255, 255, 0.08);
+  color: #d0d0d0;
+  border-color: transparent;
+  box-shadow: none;
+  transform: none;
 }
 
 .turn-history-icon-btn--undo:hover:disabled {
-  border-color: var(--chrome-danger-border);
+  border-color: transparent;
 }
 
 .turn-history-icon-btn--undo:focus:not(:focus-visible) {
@@ -487,14 +493,12 @@
 }
 
 .turn-history-icon-btn--undo:active {
-  transform: translateY(0);
-  box-shadow:
-    inset 0 2px 4px rgba(0, 0, 0, 0.32),
-    0 1px 2px rgba(0, 0, 0, 0.2);
+  transform: none;
+  box-shadow: none;
 }
 
 .turn-history-icon-btn--undo:focus-visible {
-  outline: 2px solid var(--chrome-danger-hover-border);
+  outline: 2px solid rgba(255, 255, 255, 0.4);
   outline-offset: 2px;
 }
 

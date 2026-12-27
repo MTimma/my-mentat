@@ -227,6 +227,37 @@ describe('tech tiles reducer', () => {
     )
   })
 
+  it('ACQUIRE_TECH tags gains with the pending acquire source (signet ring)', () => {
+    const before = roiState({
+      ixBoard: {
+        stacks: [[TechTileId.WINDTRAPS]],
+        nextFaceUpRevealed: {},
+      },
+      pendingAcquireTech: {
+        playerId: 0,
+        discount: 0,
+        source: { type: GainSource.CARD, id: 10, name: 'Signet Ring' },
+      },
+    })
+    before.players[0].spice = 5
+    const after = handleAcquireTech(before, {
+      type: 'ACQUIRE_TECH',
+      playerId: 0,
+      tileId: TechTileId.WINDTRAPS,
+      stackIndex: 0,
+      negotiatorsReturned: 0,
+      discount: 0,
+      nextFaceUpTileId: TechTileId.ARTILLERY,
+    })
+    expect(after.gains).toContainEqual(
+      expect.objectContaining({
+        type: RewardType.TECH,
+        name: 'Windtraps',
+        acquireSource: { kind: 'signet-ring', label: 'Signet Ring' },
+      })
+    )
+  })
+
   it('ACQUIRE_TECH returning 2 negotiators: spice -1, negotiators -2', () => {
     const before = roiState({
       ixBoard: {

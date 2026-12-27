@@ -111,10 +111,11 @@ describe('Gain count labels', () => {
     expect(tsx).toContain('AgentIcon')
   })
 
-  it('renders bought tech tiles by name, not a thumbnail', () => {
+  it('renders bought tech tiles with the tile icon before the name', () => {
     expect(tsx).toContain('renderTechTileGain')
     expect(tsx).toContain('turn-gain-tech-title')
-    expect(tsx).toContain('turn-gain-tech-title-zoom-src')
+    expect(tsx).toContain('turn-gain-tech-title-icon')
+    expect(tsx).toContain('turn-gain-tech-title-label')
     expect(tsx).not.toContain('turn-gain-tech-thumb')
     expect(tsx).toContain('RewardType.TECH')
   })

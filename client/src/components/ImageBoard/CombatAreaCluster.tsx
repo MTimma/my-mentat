@@ -704,6 +704,7 @@ const CombatAreaCluster: React.FC<CombatAreaClusterProps> = ({
               <BirdseyeSeatGains
                 playerId={player.id}
                 playerColor={player.color}
+                leaderName={player.leader.name}
                 gains={seatGains}
                 resolveCard={resolveSeatCard}
                 troopsDeployed={isActive ? birdseyeTroopsDeployed : 0}
@@ -749,6 +750,7 @@ const CombatAreaCluster: React.FC<CombatAreaClusterProps> = ({
               <BirdseyeSeatGains
                 playerId={player.id}
                 playerColor={player.color}
+                leaderName={player.leader.name}
                 gains={seatGains}
                 resolveCard={resolveSeatCard}
                 troopsDeployed={isActive ? birdseyeTroopsDeployed : 0}

@@ -376,18 +376,27 @@ describe('Leader gains leftover layout', () => {
     )
   })
 
-  it('shows a small source title above desktop column gains', () => {
+  it('shows a small source title inline, wrapping above when it would be cut short', () => {
     expect(seatChromeCss).toMatch(
       /\.combat-area-cluster--column \.birdseye-seat-gains \.turn-gain-source-title \{[\s\S]*?font-size:\s*0\.58rem/
     )
     expect(seatChromeCss).toMatch(
-      /\.combat-area-cluster--column \.birdseye-seat-gains \.turn-gain-source-title \{[\s\S]*?-webkit-line-clamp:\s*1/
-    )
-    expect(seatChromeCss).toMatch(
-      /\.combat-area-cluster--column \.birdseye-seat-gains \.turn-gain-source-title \{[\s\S]*?white-space:\s*normal/
+      /\.combat-area-cluster--column \.birdseye-seat-gains \.turn-gain-source-title \{[\s\S]*?white-space:\s*nowrap/
     )
     expect(seatChromeCss).toMatch(
       /\.combat-area-cluster--column \.birdseye-seat-gains \.turn-gain-source-title \{[\s\S]*?text-transform:\s*none/
+    )
+    expect(seatChromeCss).toMatch(
+      /\.combat-area-cluster--column \.birdseye-seat-gains \.turn-gain-source-group \{[\s\S]*?flex-direction:\s*row/
+    )
+    expect(seatChromeCss).toMatch(
+      /\.combat-area-cluster--column \.birdseye-seat-gains \.turn-gain-source-group \{[\s\S]*?flex-wrap:\s*wrap/
+    )
+    expect(seatChromeCss).toMatch(
+      /\.combat-area-cluster--column \.birdseye-seat-gains \.turn-gain-source-group \{[\s\S]*?border-bottom:\s*1px solid rgba\(255, 248, 232, 0\.06\)/
+    )
+    expect(seatChromeCss).toMatch(
+      /\.combat-area-cluster--column \.birdseye-seat-gains \.turn-gain-source-group:first-child \{[\s\S]*?border-top:\s*1px solid rgba\(255, 248, 232, 0\.06\)/
     )
     expect(seatChromeCss).toMatch(
       /\.combat-area-cluster--column \.birdseye-seat-gains \.turn-gain-source-group \{[\s\S]*?background:\s*transparent/
@@ -423,7 +432,7 @@ describe('Leader gains leftover layout', () => {
       /\.combat-area-cluster--column \.birdseye-seat-gains \.turn-gain-source-flow__after \{[\s\S]*?flex-wrap:\s*wrap/
     )
     expect(seatChromeCss).toMatch(
-      /\.combat-area-cluster--column \.birdseye-seat-gains \.turn-gain-source-flow__after \{[\s\S]*?flex:\s*1 0 auto/
+      /\.combat-area-cluster--column \.birdseye-seat-gains \.turn-gain-source-flow__after \{[\s\S]*?flex:\s*0 1 auto/
     )
     expect(seatChromeCss).toMatch(
       /\.combat-area-cluster--column \.birdseye-seat-gains \.turn-gains-side \{[\s\S]*?flex-wrap:\s*wrap/

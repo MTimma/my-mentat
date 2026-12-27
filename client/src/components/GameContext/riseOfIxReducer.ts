@@ -56,6 +56,11 @@ export type AcquireTechAction = {
   paySolariInsteadOfSpice?: boolean
   /** Which face-down tile in this stack becomes the new face-up top (required when >1 remain). */
   nextFaceUpTileId?: TechTileId
+  /** Source that granted the acquire (signet ring, board space, …) for gains attribution. */
+  acquireSource?: {
+    kind: 'board-space' | 'signet-ring' | 'other'
+    label: string
+  }
 }
 
 export type TechNegotiatorSource = {
@@ -176,6 +181,20 @@ function techGainSource(tileId: TechTileId): { type: GainSource; id: number; nam
     id: techTileGainSourceId(tileId),
     name: tile?.name ?? tileId,
   }
+}
+
+/** Map the reward source that granted an acquire to the gains-row title/icon. */
+function acquireSourceFromAttribution(
+  source: { type: GainSource; name: string } | undefined
+): { kind: 'board-space' | 'signet-ring' | 'other'; label: string } | undefined {
+  if (!source) return undefined
+  if (source.type === GainSource.CARD && source.name === 'Signet Ring') {
+    return { kind: 'signet-ring', label: source.name }
+  }
+  if (source.type === GainSource.BOARD_SPACE) {
+    return { kind: 'board-space', label: source.name }
+  }
+  return { kind: 'other', label: source.name }
 }
 
 function pushGain(
@@ -337,6 +356,11 @@ export function handleAcquireTech(state: GameState, action: AcquireTechAction): 
 
   const tileSourceId = techTileGainSourceId(tileId)
   const totalDiscount = discount + pendingDiscount
+  const acquireSource =
+    action.acquireSource ??
+    acquireSourceFromAttribution(
+      state.pendingAcquireTech?.playerId === playerId ? state.pendingAcquireTech.source : undefined
+    )
 
   const gains: Gain[] = [
     ...state.gains,
@@ -348,6 +372,7 @@ export function handleAcquireTech(state: GameState, action: AcquireTechAction): 
       amount: 1,
       type: RewardType.TECH,
       source: GainSource.IX_BOARD,
+      acquireSource,
     },
   ]
   // Record the discount badge first, then the spice/solari cost (even when a discount
@@ -361,6 +386,7 @@ export function handleAcquireTech(state: GameState, action: AcquireTechAction): 
       amount: -totalDiscount,
       type: RewardType.TECH_DISCOUNT,
       source: GainSource.IX_BOARD,
+      acquireSource,
     })
   }
   gains.push({
@@ -372,6 +398,7 @@ export function handleAcquireTech(state: GameState, action: AcquireTechAction): 
     type: paySolariInsteadOfSpice ? RewardType.SOLARI : RewardType.SPICE,
     source: GainSource.IX_BOARD,
     showZero: cost === 0 && totalDiscount > 0,
+    acquireSource,
   })
   if (negotiatorsReturned > 0) {
     gains.push({
@@ -382,6 +409,7 @@ export function handleAcquireTech(state: GameState, action: AcquireTechAction): 
       amount: -negotiatorsReturned,
       type: RewardType.NEGOTIATOR,
       source: GainSource.IX_BOARD,
+      acquireSource,
     })
   }
 
@@ -852,11 +880,12 @@ export function claimAcquireTechReward(
   state: GameState,
   playerId: number,
   discount: number,
-  paySolariInsteadOfSpice = false
+  paySolariInsteadOfSpice = false,
+  source?: { type: GainSource; id: number; name: string }
 ): GameState {
   return {
     ...state,
-    pendingAcquireTech: { playerId, discount, paySolariInsteadOfSpice },
+    pendingAcquireTech: { playerId, discount, paySolariInsteadOfSpice, source },
   }
 }
 

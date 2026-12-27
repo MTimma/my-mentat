@@ -2069,7 +2069,13 @@ function applyChoiceReward(
   }
   if (reward.acquireTech !== undefined && isRiseOfIxEnabled(newState)) {
     if (hasAvailableTechTile(newState)) {
-      newState = claimAcquireTechReward(newState, playerId, reward.acquireTech.discount ?? 0)
+      newState = claimAcquireTechReward(
+        newState,
+        playerId,
+        reward.acquireTech.discount ?? 0,
+        false,
+        gainSource
+      )
     }
   }
   if (reward.freighter !== undefined && isRiseOfIxEnabled(newState)) {
@@ -2121,7 +2127,7 @@ function applyChoiceReward(
   if (reward.acquireTech !== undefined && isRiseOfIxEnabled(newState)) {
     const discount = reward.acquireTech.discount ?? 0
     if (hasAvailableTechTile(newState)) {
-      newState = claimAcquireTechReward(newState, playerId, discount)
+      newState = claimAcquireTechReward(newState, playerId, discount, false, gainSource)
       player = newState.players.find(p => p.id === playerId) ?? player
     }
     pushGain(hasAvailableTechTile(state) ? 1 : 0, RewardType.TECH, `Acquire Tech (−${discount})`)
@@ -6880,6 +6886,24 @@ function gameReducerInternal(state: GameState, action: GameAction): GameState {
         persuasionCount += 2
       }
 
+      // Rise of Ix — Tech Negotiation reveals 1 Persuasion while an Agent is on the space.
+      if (
+        !player.revealed &&
+        isRiseOfIxEnabled(state) &&
+        (state.occupiedSpaces[TECH_NEGOTIATION_SPACE_ID] ?? []).includes(playerId)
+      ) {
+        updatedGains.push({
+          round: state.currentRound,
+          playerId,
+          sourceId: TECH_NEGOTIATION_SPACE_ID,
+          name: 'Tech Negotiation',
+          amount: 1,
+          type: RewardType.PERSUASION,
+          source: GainSource.BOARD_SPACE,
+        })
+        persuasionCount += 1
+      }
+
       // Auto-resolve any scheduled intrigue effects that trigger on this player's Reveal turn (this round).
       const scheduledIntrigue = (state.scheduledIntrigueOnReveal?.[playerId] || [])
       scheduledIntrigue.forEach(s => {
@@ -7988,7 +8012,7 @@ function gameReducerInternal(state: GameState, action: GameAction): GameState {
           currTurn: tempCurrTurn,
         }
         if (hasAvailableTechTile(state)) {
-          next = claimAcquireTechReward(next, playerId, discount, paySolari)
+          next = claimAcquireTechReward(next, playerId, discount, paySolari, source)
         }
         return unloadAfterPayCost
           ? withUnloadAfterCardRemoved(next, playerId, unloadAfterPayCost, 'trash')
@@ -8328,7 +8352,7 @@ function gameReducerInternal(state: GameState, action: GameAction): GameState {
           canEndTurn: newPending.length === 0,
         }
         if (hasAvailableTechTile(state)) {
-          resolved = claimAcquireTechReward(resolved, playerId, discount)
+          resolved = claimAcquireTechReward(resolved, playerId, discount, false, gainAttribution)
         }
         return state.phase === GamePhase.END_GAME
           ? afterEndgamePlayerAction(resolved)
@@ -9529,7 +9553,7 @@ function gameReducerInternal(state: GameState, action: GameAction): GameState {
         const discount = reward.reward.acquireTech.discount ?? 0
         const paySolari = reward.reward.acquireTech.paySolariInsteadOfSpice ?? false
         if (hasAvailableTechTile(state)) {
-          newState = claimAcquireTechReward(newState, playerId, discount, paySolari)
+          newState = claimAcquireTechReward(newState, playerId, discount, paySolari, reward.source)
         }
         newGains.push({
           round: state.currentRound,
@@ -9707,7 +9731,7 @@ function gameReducerInternal(state: GameState, action: GameAction): GameState {
           const paySolari = reward.reward.acquireTech.paySolariInsteadOfSpice ?? false
           const techAvailable = hasAvailableTechTile(newState)
           if (techAvailable) {
-            newState = claimAcquireTechReward(newState, playerId, discount, paySolari)
+            newState = claimAcquireTechReward(newState, playerId, discount, paySolari, reward.source)
           }
           newGains.push({
             round: newState.currentRound,

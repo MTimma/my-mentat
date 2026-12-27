@@ -1,5 +1,5 @@
 import { BOARD_SPACES } from '../data/boardSpaces'
-import { GamePhase, GameState, TurnType } from '../types/GameTypes'
+import { AgentIcon, GamePhase, GameState, TurnType } from '../types/GameTypes'
 import { isEndgameResolved, shouldHideLiveHistoryEntry } from './endgameHistoryDisplay'
 import { resolvePlayedCardsForTurn } from './revealTurnStats'
 
@@ -152,6 +152,14 @@ export function getTurnActionLabel(turn: GameState): string {
   if (curr.type === TurnType.REVEAL) return 'Reveal'
   if (curr.type === TurnType.PASS) return 'Pass'
   return curr.type
+}
+
+/** Agent icon required by the board space this turn placed an agent on, if any. */
+export function getTurnActionAgentIcon(turn: GameState): AgentIcon | null {
+  const curr = turn.currTurn
+  if (!curr || turn.phase === GamePhase.COMBAT) return null
+  if (curr.type !== TurnType.ACTION || curr.agentSpaceId == null) return null
+  return BOARD_SPACES.find(space => space.id === curr.agentSpaceId)?.agentIcon ?? null
 }
 
 export function getHistoryRowBadge(turn: GameState, index: number, turns: GameState[]): string {

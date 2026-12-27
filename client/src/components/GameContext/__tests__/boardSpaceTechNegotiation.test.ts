@@ -206,6 +206,42 @@ describe('Tech Negotiation board space (OR choice)', () => {
   })
 })
 
+describe('Tech Negotiation reveal bonus', () => {
+  function revealState(occupied: boolean) {
+    const card = stubDeckCard(8301)
+    const s = roiState({
+      occupiedSpaces: occupied ? { [TECH_NEGOTIATION_ID]: [0] } : {},
+      currTurn: { playerId: 0, type: TurnType.REVEAL, persuasionCount: 0 },
+    })
+    s.players[0].deck = [card]
+    s.players[0].handCount = 1
+    return { s, card }
+  }
+
+  it('grants +1 persuasion on reveal while an Agent is on the space', () => {
+    const { s: before, card } = revealState(true)
+    const s = applyGameAction(before, { type: 'REVEAL_CARDS', playerId: 0, cardIds: [card.id] })
+    expect(s.players[0].persuasion).toBe(1)
+    expect(s.currTurn?.persuasionCount).toBe(1)
+    expect(
+      s.gains.some(
+        g =>
+          g.type === RewardType.PERSUASION &&
+          g.amount === 1 &&
+          g.name === 'Tech Negotiation' &&
+          g.source === GainSource.BOARD_SPACE
+      )
+    ).toBe(true)
+  })
+
+  it('does not grant persuasion when no Agent is on the space', () => {
+    const { s: before, card } = revealState(false)
+    const s = applyGameAction(before, { type: 'REVEAL_CARDS', playerId: 0, cardIds: [card.id] })
+    expect(s.players[0].persuasion).toBe(0)
+    expect(s.currTurn?.persuasionCount).toBe(0)
+  })
+})
+
 function optionalEffectsForBoardSpace(s: ReturnType<typeof placeOnIxSpace>, spaceId: number) {
   const space = BOARD_SPACES.find(bs => bs.id === spaceId)!
   return (s.currTurn?.optionalEffects ?? []).filter(

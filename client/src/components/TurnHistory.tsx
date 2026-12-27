@@ -29,6 +29,7 @@ import {
   isCombatIntrigueHistoryEntry,
   isGamePastSetup,
   getRoundStartLabel,
+  getTurnActionAgentIcon,
   getTurnActionLabel,
   isLegacyCombinedCombatHistoryEntry,
   isMetaHistoryEntry,
@@ -53,6 +54,7 @@ import {
 import { buildCombatResolutionView } from './GameContext/GameContext'
 import RevealTurnStatsPanel from './RevealTurnStatsPanel/RevealTurnStatsPanel'
 import { withImageZoomHint } from './AltImagePreview/imageZoomHint'
+import { getAgentIconImage } from '../utils/agentIconDisplay'
 import {
   cyclePlayChromeTheme,
   getPlayChromeTheme,
@@ -306,6 +308,7 @@ const TurnHistory: React.FC<TurnHistoryProps> = ({
                 gains={playerGains}
                 playerId={playerId}
                 playerColor={player?.color}
+                leaderName={player?.leader.name}
                 showSourceTitles={showSourceTitles}
                 inlineTrash
                 resolveCard={makeResolveCardForPlayer(turn, playerId)}
@@ -332,6 +335,7 @@ const TurnHistory: React.FC<TurnHistoryProps> = ({
                 gains={otherGains}
                 playerId={playerId}
                 playerColor={otherPlayer?.color}
+                leaderName={otherPlayer?.leader.name}
                 showSourceTitles
                 inlineDiscards
                 inlineTrash
@@ -341,6 +345,24 @@ const TurnHistory: React.FC<TurnHistoryProps> = ({
           )
         })}
       </div>
+    )
+  }
+
+  /** Prefix a board-space title with the agent symbol the space requires. */
+  const renderTurnTitle = (title: string, turn: GameState): React.ReactNode => {
+    const iconSrc = getAgentIconImage(getTurnActionAgentIcon(turn))
+    if (!iconSrc) return title
+    return (
+      <>
+        <img
+          src={iconSrc}
+          alt=""
+          className="turn-history-space-icon"
+          aria-hidden="true"
+          draggable={false}
+        />
+        {title}
+      </>
     )
   }
 
@@ -483,7 +505,9 @@ const TurnHistory: React.FC<TurnHistoryProps> = ({
           <span className="turn-history-action-arrow" aria-hidden="true">
             →
           </span>
-          <span className="turn-history-action-destination">{destinationLabel}</span>
+          <span className="turn-history-action-destination">
+            {renderTurnTitle(destinationLabel, turn)}
+          </span>
         </div>
         {/* {renderIntrigueInline(_intrigueCards)} */}
       </div>
@@ -525,6 +549,9 @@ const TurnHistory: React.FC<TurnHistoryProps> = ({
       acquiredTechTiles,
     } = options
     const hasAcquired = acquiredCards.length > 0 || acquiredTechTiles.length > 0
+    const turnPlayer =
+      turn.players.find(p => p.id === turn.currPlayer) ??
+      players.find(p => p.id === turn.currPlayer)
     return (
       <div className="turn-history-gains">
         {groupGainsByPlayer ? (
@@ -534,10 +561,8 @@ const TurnHistory: React.FC<TurnHistoryProps> = ({
             <TurnGainsDisplay
               gains={gainsForDisplay}
               playerId={turn.currPlayer}
-              playerColor={
-                (turn.players.find(p => p.id === turn.currPlayer) ??
-                  players.find(p => p.id === turn.currPlayer))?.color
-              }
+              playerColor={turnPlayer?.color}
+              leaderName={turnPlayer?.leader.name}
               resolveCard={makeResolveCard(turn)}
               troopsDeployedToConflict={troopsDeployed}
               dreadnoughtsDeployedToConflict={dreadnoughtsDeployed}
@@ -756,7 +781,7 @@ const TurnHistory: React.FC<TurnHistoryProps> = ({
                 →
               </span>
             )}
-            {!isMetaEntry && <span className="turn-label">{title}</span>}
+            {!isMetaEntry && <span className="turn-label">{renderTurnTitle(title, turn)}</span>}
             {isCombatEntry && (
               <span className="turn-label turn-label--combat">
                 {conflictCardImageSrc(turn.currentConflict.id) && (

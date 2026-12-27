@@ -1,4 +1,4 @@
-import { Gain, GainSource, GameState, GameTurn, RewardType } from '../types/GameTypes'
+import { AgentIcon, Gain, GainSource, GameState, GameTurn, RewardType } from '../types/GameTypes'
 import { BOARD_SPACES } from '../data/boardSpaces'
 import {
   catalogDeckCardImageById,
@@ -219,7 +219,8 @@ export function getGainGroupIcon(group: TurnGainSourceGroup): string | null {
   }
   if (
     group.title === 'Signet Ring' ||
-    group.gains.some(gain => gain.name === 'Signet Ring')
+    group.gains.some(gain => gain.name === 'Signet Ring') ||
+    group.gains.some(gain => gain.acquireSource?.kind === 'signet-ring')
   ) {
     return '/icon/ring.png'
   }
@@ -227,6 +228,25 @@ export function getGainGroupIcon(group: TurnGainSourceGroup): string | null {
     return '/icon/unload.png'
   }
   return null
+}
+
+/** Agent symbol required by the board space a gain group came from, if any. */
+export function getGainGroupAgentIcon(group: TurnGainSourceGroup): AgentIcon | null {
+  for (const gain of group.gains) {
+    if (gain.acquireSource?.kind === 'board-space') {
+      const space = BOARD_SPACES.find(candidate => candidate.name === gain.acquireSource!.label)
+      if (space) return space.agentIcon
+    }
+    if (gain.source !== GainSource.BOARD_SPACE) continue
+    const space = BOARD_SPACES.find(candidate => candidate.id === gain.sourceId)
+    if (space) return space.agentIcon
+  }
+  // Some board-space abilities (e.g. the High Council seat) are titled after the
+  // space but recorded under their own source, so match those by title. Card
+  // groups are excluded so a card sharing a space name (Foldspace) is not
+  // mislabelled with that space's symbol.
+  if (group.gains.some(gain => gain.source === GainSource.CARD)) return null
+  return BOARD_SPACES.find(space => space.name === group.title)?.agentIcon ?? null
 }
 
 /** Merged opponent discards — one horizontal row, no per-card titles. */
@@ -763,7 +783,9 @@ function abilityTitleForGain(gain: Gain): string | undefined {
     case GainSource.IX_BOARD: {
       const tileId = techTileFromGainSourceId(gain.sourceId)
       const tileName = tileId ? getTechTile(tileId)?.name : getTechTileByName(gain.name)?.name
-      return tileName ? TECH_ACQUIRE_GROUP_TITLE : 'Ix board'
+      if (!tileName) return 'Ix board'
+      // Title the purchase after the source that granted it (Signet Ring, board space, …).
+      return gain.acquireSource?.label ?? TECH_ACQUIRE_GROUP_TITLE
     }
     default:
       return undefined
