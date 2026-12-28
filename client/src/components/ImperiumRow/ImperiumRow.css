@@ -10,13 +10,8 @@
 
 .imperium-section {
   padding: var(--ir-section-pad);
-  background: linear-gradient(
-    180deg,
-    var(--chrome-imperium-top) 0%,
-    var(--chrome-imperium-bottom) 100%
-  );
+  background: #222327;
   border: 1px solid var(--chrome-border-accent);
-  border-radius: 10px;
   margin-bottom: 2px;
   width: 100%;
   max-width: 100%;
@@ -70,7 +65,7 @@
   padding: 4px 6px;
   border: 2px dashed rgba(255, 215, 0, 0.55);
   border-radius: 8px;
-  background: rgba(20, 18, 14, 0.78);
+  background: transparent;
   cursor: pointer;
   font: inherit;
   text-align: left;
@@ -100,7 +95,7 @@
 
 .imperium-card--sandbox-slot {
   border: 2px dashed rgba(255, 215, 0, 0.55);
-  background: rgba(20, 18, 14, 0.78);
+  background: transparent;
   padding: var(--ir-card-pad);
   font: inherit;
 }
@@ -429,7 +424,6 @@
 
   .imperium-section {
     margin-bottom: 0;
-    border-radius: 8px;
   }
 
   .imperium-row-strip {

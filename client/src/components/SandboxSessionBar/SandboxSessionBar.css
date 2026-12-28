@@ -6,7 +6,7 @@
   padding: 8px 12px;
   flex-shrink: 0;
   box-sizing: border-box;
-  background: #3a3a3a;
+  background: #222327;
   border-bottom: 1px solid rgba(255, 255, 255, 0.12);
   color: #f0e6d4;
   z-index: 20;
@@ -208,7 +208,7 @@
   padding: 8px 8px 6px;
   z-index: auto;
   border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-  background: #3a3a3a;
+  background: #222327;
 }
 
 .sandbox-session-bar--docked .sandbox-session-bar__row {
@@ -269,7 +269,7 @@
   padding: 6px 8px;
   gap: 6px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-  background: #3a3a3a;
+  background: #222327;
 }
 
 .image-board__play-area-top-slot .sandbox-session-bar__row {

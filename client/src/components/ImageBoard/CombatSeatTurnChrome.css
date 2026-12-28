@@ -2398,7 +2398,7 @@
   min-width: 0;
   pointer-events: auto;
   border-bottom: 1px solid rgba(255, 255, 255, 0.16);
-  background: #262626;
+  background: #2C2D30;
 }
 
 /* Once dragged, the log keeps the chosen height instead of shrinking. */
@@ -2475,7 +2475,7 @@
   flex-shrink: 0;
   gap: 0.35rem;
   padding: 0.18rem 0.35rem;
-  background: #3a3a3a;
+  background: #222327;
   border-bottom: 1px solid rgba(255, 255, 255, 0.12);
 }
 
@@ -2555,8 +2555,8 @@
   border: 0;
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 0;
-  background: #262626;
-  color: var(--chrome-text-muted, #d4c4a8);
+  background: #3D404D;
+  color: color-mix(in srgb, var(--chrome-text) 85%, transparent);
   font: inherit;
   font-size: 0.58rem;
   font-weight: 700;
@@ -2579,18 +2579,18 @@
   position: sticky;
   top: 0;
   z-index: 5;
-  background: #262626;
+  background: #3D404D;
 }
 
 .birdseye-turn-history__banner--viewing {
-  background: #4a4a4a;
+  background: #474952;
   color: var(--chrome-text-strong, #fff8e8);
 }
 
 .birdseye-turn-history__banner--round-start.birdseye-turn-history__banner--viewing,
 .birdseye-turn-history__banner--setup.birdseye-turn-history__banner--viewing,
 .birdseye-turn-history__banner--endgame.birdseye-turn-history__banner--viewing {
-  background: #4a4a4a;
+  background: #474952;
 }
 
 .birdseye-turn-history__banner:hover {
@@ -2633,10 +2633,10 @@ button.birdseye-turn-history__cell {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  border: 0;
   border-radius: 3px;
-  background: #3a3a3a;
-  color: var(--chrome-text-strong, #fff8e8);
+  background: transparent;
+  color: #d0d0d0;
   cursor: pointer;
   opacity: 0;
   pointer-events: none;
@@ -2650,13 +2650,32 @@ button.birdseye-turn-history__cell {
 }
 
 .birdseye-turn-history__cell-edit:hover {
-  background: #4a4a4a;
-  border-color: rgba(255, 255, 255, 0.24);
+  background: rgba(255, 255, 255, 0.08);
+  border-color: transparent;
+}
+
+/* Beat the shared .turn-history-row-edit-btn chrome: icon-only, like nav buttons. */
+.birdseye-turn-history__cell-edit.turn-history-row-edit-btn {
+  right: 5px;
+  top: 0;
+  transform: none;
+  width: auto;
+  height: 100%;
+  aspect-ratio: 1;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: #d0d0d0;
+}
+
+.birdseye-turn-history__cell-edit.turn-history-row-edit-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: transparent;
 }
 
 .birdseye-turn-history__cell-edit .turn-history-action-icon--edit {
-  width: 11px;
-  height: 11px;
+  width: auto;
+  height: 49%;
 }
 
 /* Clicking drops the global gold focus ring; keyboard focus keeps its own. */
@@ -2694,7 +2713,7 @@ button.birdseye-turn-history__cell {
   border-right: 1px solid rgba(255, 255, 255, 0.08);
   border-bottom: 1px solid rgba(255, 255, 255, 0.06);
   border-radius: 0;
-  background-color: #404040;
+  background-color: #40424A;
   color: inherit;
   font: inherit;
   font-size: 0.68rem;
@@ -2752,7 +2771,7 @@ button.birdseye-turn-history__cell {
 }
 
 .birdseye-turn-history__cell--viewing {
-  background-color: #4a4a4a;
+  background-color: #474952;
   background-image: none;
   outline: 1px solid rgba(255, 255, 255, 0.3);
   outline-offset: -1px;
@@ -2788,7 +2807,7 @@ button.birdseye-turn-history__cell {
 
 .birdseye-turn-history__played {
   font-weight: 650;
-  color: #b0b0b0;
+  color: #b8b8b8;
 }
 
 .birdseye-turn-history__agent-icon.agent:not(.agent--dreadnought) {
@@ -2799,7 +2818,7 @@ button.birdseye-turn-history__cell {
 }
 
 .birdseye-turn-history__action {
-  color: var(--chrome-text-muted, #d4c4a8);
+  color: color-mix(in srgb, var(--chrome-text) 85%, transparent);
   font-size: 0.6rem;
 }
 
