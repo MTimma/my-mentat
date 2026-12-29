@@ -244,8 +244,6 @@ interface ImageBoardProps {
   onRevealEndgameIntrigue?: (playerId: number) => void
   /** Endgame: confirm a player's reveal. */
   onConfirmEndgameReveal?: (playerId: number) => void
-  /** Endgame: open the analytics panel (covers the right side). */
-  onOpenEndgameAnalytics?: () => void
   /** Live state for the board-visit heatmap overlay (analytics modal on Board Visits). */
   boardVisitHeatmapState?: GameState | null
 }
@@ -333,7 +331,6 @@ const ImageBoard: React.FC<ImageBoardProps> = ({
   onOpenEndgame,
   onRevealEndgameIntrigue,
   onConfirmEndgameReveal,
-  onOpenEndgameAnalytics,
   boardVisitHeatmapState = null,
 }) => {
   const boardMediaRef = useRef<HTMLDivElement>(null)
@@ -726,7 +723,6 @@ const ImageBoard: React.FC<ImageBoardProps> = ({
         desertAmbush={desertAmbush}
         onRevealEndgameIntrigue={onRevealEndgameIntrigue}
         onConfirmEndgameReveal={onConfirmEndgameReveal}
-        onOpenEndgameAnalytics={onOpenEndgameAnalytics}
         troopDeploy={troopDeploy}
         dreadnoughtDeploy={dreadnoughtDeploy}
         specimenDeploy={specimenDeploy}

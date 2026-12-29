@@ -9,8 +9,6 @@ import {
   TurnHistoryCancelEditButton,
   useTurnHistoryEdit,
 } from '../TurnHistoryEditButton'
-import { TurnHistoryDebugButton } from '../TurnHistoryDebugButton'
-import { EndgameAnalyticsButton } from '../EndgameOverlay/EndgameAnalyticsButton'
 import AgentIcon from '../AgentIcon/AgentIcon'
 import {
   birdseyeRoundGroupContainsIndex,
@@ -21,7 +19,6 @@ import {
   getHistoryRowLabel,
   getTurnActionAgentIcon,
   groupBirdseyeHistoryRounds,
-  isGamePastSetup,
   type BirdseyeHistoryCell,
 } from '../../utils/turnHistoryDisplay'
 import { BirdseyeLaneScrollbar, useScrollOverflowFades } from './CombatSeatTurnChrome'
@@ -92,14 +89,11 @@ const CollapseHistoryIcon = () => (
 export function BirdseyeTurnHistoryGrid({
   playerIds,
   players,
-  onOpenEndgameAnalytics,
   expanded = false,
   onToggleExpanded,
 }: {
   playerIds: number[]
   players: Player[]
-  /** Open the endgame analytics panel (covers the right side). */
-  onOpenEndgameAnalytics?: () => void
   /** When true, the log fills the whole play stage over the gains/leader lanes. */
   expanded?: boolean
   /** Toggle the full-height log (button only; the resize handle never expands it). */
@@ -306,12 +300,6 @@ export function BirdseyeTurnHistoryGrid({
               {expanded ? <CollapseHistoryIcon /> : <ExpandHistoryIcon />}
             </button>
           ) : null}
-          {onOpenEndgameAnalytics && isGamePastSetup(gameState) ? (
-            <EndgameAnalyticsButton variant="axes"
-              className="birdseye-turn-history__analytics"
-              onClick={onOpenEndgameAnalytics}
-            />
-          ) : null}
           {undo ? (
             <TurnHistoryUndoButton
               className="birdseye-turn-history__undo"
@@ -321,11 +309,6 @@ export function BirdseyeTurnHistoryGrid({
               undoAriaLabel={undo.undoAriaLabel}
             />
           ) : null}
-
-          <TurnHistoryDebugButton
-            className="birdseye-turn-history__debug"
-            onLoadSave={undo?.onLoadSave}
-          />
         </div>
       </div>
       <div className="birdseye-turn-history__scroll-host">

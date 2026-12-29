@@ -2555,7 +2555,7 @@
   border: 0;
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 0;
-  background: #3D404D;
+  background: #40424A;
   color: color-mix(in srgb, var(--chrome-text) 85%, transparent);
   font: inherit;
   font-size: 0.58rem;
@@ -2574,12 +2574,22 @@
 /* Keep Round / Setup / Endgame title visible while scrolling within the block.
    Above the other banners (z-index 4) so they stay on top as rows scroll under. */
 .birdseye-turn-history__banner--round-start,
-.birdseye-turn-history__banner--setup,
+.birdseye-turn-history__banner--setup {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: #2A2C31;
+  /* No divider between the round title and the turn cells below it. */
+  border-bottom: 0;
+}
+
+/* Endgame stays sticky like the round title but shares the turn-cell background. */
 .birdseye-turn-history__banner--endgame {
   position: sticky;
   top: 0;
   z-index: 5;
-  background: #3D404D;
+  background: #40424A;
+  border-bottom: 0;
 }
 
 .birdseye-turn-history__banner--viewing {
@@ -2656,7 +2666,7 @@ button.birdseye-turn-history__cell {
 
 /* Beat the shared .turn-history-row-edit-btn chrome: icon-only, like nav buttons. */
 .birdseye-turn-history__cell-edit.turn-history-row-edit-btn {
-  right: 5px;
+  /*right: 5px;*/
   top: 0;
   transform: none;
   width: auto;
@@ -2740,7 +2750,7 @@ button.birdseye-turn-history__cell {
   font-style: italic;
   font-size: 0.62rem;
   line-height: 1.1;
-  color: rgba(255, 255, 255, 0.4);
+  color: rgba(255, 255, 255, 0.55);
 }
 
 .birdseye-turn-history__cell-wrap:last-child .birdseye-turn-history__cell,

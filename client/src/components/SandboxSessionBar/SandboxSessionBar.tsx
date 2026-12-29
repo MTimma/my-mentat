@@ -8,6 +8,9 @@ import { getSelectableGamePacks } from '../../gamePacks/registry'
 import { subscribeGamePacks } from '../../gamePacks/customGamePacks'
 import { prefetchGamesList, type LoadSaveFn, type LoadSaveSource } from '../../api/gamesApi'
 import type { SaveDoc } from '../../save/types'
+import { isGamePastSetup } from '../../utils/turnHistoryDisplay'
+import { EndgameAnalyticsButton } from '../EndgameOverlay/EndgameAnalyticsButton'
+import { TurnHistoryDebugButton } from '../TurnHistoryDebugButton'
 import './SandboxSessionBar.css'
 
 export interface SandboxSessionBarProps {
@@ -28,6 +31,10 @@ export interface SandboxSessionBarProps {
   docked?: boolean
   /** False in view-only games. The name stays visible and cannot be edited. */
   canEdit?: boolean
+  /** Show the analytics / save-JSON actions next to Browse/New (desktop birdseye). */
+  showHistoryActions?: boolean
+  /** Open the endgame analytics panel. */
+  onOpenEndgameAnalytics?: () => void
 }
 
 const KIT_CONFIRM = 'Change expansions? The board will reset.'
@@ -46,8 +53,10 @@ const SandboxSessionBar: React.FC<SandboxSessionBarProps> = ({
   showKit = true,
   docked = false,
   canEdit = true,
+  showHistoryActions = false,
+  onOpenEndgameAnalytics,
 }) => {
-  const { gameTitle, setGameTitle } = useGame()
+  const { gameTitle, setGameTitle, gameState } = useGame()
   const [packListVersion, setPackListVersion] = useState(0)
   const [browseOpen, setBrowseOpen] = useState(false)
   const selectablePacks = useMemo(() => getSelectableGamePacks(), [packListVersion])
@@ -116,7 +125,7 @@ const SandboxSessionBar: React.FC<SandboxSessionBarProps> = ({
     >
       <div className="sandbox-session-bar__play-row">
         {gameNameField}
-        {browseButton || !showKit ? (
+        {browseButton || !showKit || showHistoryActions ? (
           <div className="sandbox-session-bar__actions">
             {browseButton}
             {!showKit ? (
@@ -127,6 +136,14 @@ const SandboxSessionBar: React.FC<SandboxSessionBarProps> = ({
               >
                 New
               </button>
+            ) : null}
+            {showHistoryActions ? (
+              <div className="sandbox-session-bar__history-actions">
+                {onOpenEndgameAnalytics && isGamePastSetup(gameState) ? (
+                  <EndgameAnalyticsButton onClick={onOpenEndgameAnalytics} />
+                ) : null}
+                <TurnHistoryDebugButton onLoadSave={onLoadSave} />
+              </div>
             ) : null}
           </div>
         ) : null}

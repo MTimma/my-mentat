@@ -28,6 +28,10 @@ describe('Leader gains leftover layout', () => {
     resolve(root, 'components/ImageBoard/BirdseyeTurnHistoryGrid.tsx'),
     'utf8'
   )
+  const sandboxSessionBarTsx = readFileSync(
+    resolve(root, 'components/SandboxSessionBar/SandboxSessionBar.tsx'),
+    'utf8'
+  )
   const indexCss = readFileSync(resolve(root, 'index.css'), 'utf8')
   const gainsCss = readFileSync(
     resolve(root, 'components/TurnGainsDisplay/TurnGainsDisplay.css'),
@@ -194,7 +198,11 @@ describe('Leader gains leftover layout', () => {
     expect(historyGridTsx).toContain('currentLabel={inSandboxSetup ? undefined : turnLabel}')
     expect(historyGridTsx).toContain('getHistoryRowLabel')
     expect(historyGridTsx).toContain('TurnHistoryUndoButton')
-    expect(historyGridTsx).toContain('TurnHistoryDebugButton')
+    // Analytics + save-JSON actions live in the title panel (SandboxSessionBar), not the grid.
+    expect(historyGridTsx).not.toContain('TurnHistoryDebugButton')
+    expect(historyGridTsx).not.toContain('EndgameAnalyticsButton')
+    expect(sandboxSessionBarTsx).toContain('TurnHistoryDebugButton')
+    expect(sandboxSessionBarTsx).toContain('EndgameAnalyticsButton')
     expect(historyGridTsx).toContain('birdseye-turn-history__undo')
     expect(historyGridTsx).toContain('groupBirdseyeHistoryRounds')
     expect(historyGridTsx).toContain("e.key === 'ArrowUp'")

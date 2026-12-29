@@ -126,6 +126,13 @@
   min-width: 0;
 }
 
+.sandbox-session-bar__history-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: 0 0 auto;
+}
+
 .sandbox-session-bar__play-row {
   display: flex;
   align-items: center;
@@ -268,8 +275,9 @@
 .image-board__play-area-top-slot .sandbox-session-bar {
   padding: 6px 8px;
   gap: 6px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
   background: #222327;
+  /* No divider against the combat-area cluster below the dock. */
+  border-bottom: 0;
 }
 
 .image-board__play-area-top-slot .sandbox-session-bar__row {

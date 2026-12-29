@@ -1442,9 +1442,8 @@ button.image-board__conflict-panel--sandbox.image-board__conflict-discard--fille
   height: 100%;
   min-width: 0;
   min-height: 0;
-  border-radius: 0.42em;
   overflow: hidden;
-  border: 1px solid rgba(255, 248, 232, 0.18);
+  /*border: 1px solid rgba(255, 248, 232, 0.18);*/
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
   background: linear-gradient(180deg, rgba(8, 10, 14, 0.92) 0%, rgba(2, 3, 5, 0.98) 100%);
 }
@@ -1854,8 +1853,8 @@ button.image-board__conflict-panel--sandbox.image-board__conflict-discard--fille
 .game-container--play.play-chrome-held
   .combat-area-cluster-stack:not(.combat-area-cluster-stack--row)
   .combat-area-cluster--with-status-inline {
-  border: 1px solid rgba(255, 248, 232, 0.18);
-  border-radius: 0.42em;
+  /*border: 1px solid rgba(255, 248, 232, 0.18);*/
+
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
 }
 

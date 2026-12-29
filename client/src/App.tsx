@@ -456,7 +456,7 @@ const GameContent = ({
       ? isSandboxGame
         ? 'Edit setup (keep current configuration)'
         : 'Undo setup (re-select imperium row and conflict)'
-      : `Undo ${getHistoryRowLabel(gameState.history, undoSourceRow)} and all later turns`
+      : `Clear ${getHistoryRowLabel(gameState.history, undoSourceRow)} and all the following turns`
   const undoAriaLabel = !canEdit
     ? viewOnlyTitle
     : undoSourceRow === 0
@@ -2283,7 +2283,6 @@ const GameContent = ({
           onDesktopPlayAreaLayoutChange={setDesktopPlayAreaLayout}
           onRevealEndgameIntrigue={handleOpenEndgamePicker}
           onConfirmEndgameReveal={handleConfirmEndgameReveal}
-          onOpenEndgameAnalytics={() => setIsEndgameAnalyticsOpen(true)}
           boardVisitHeatmapState={
             isEndgameAnalyticsOpen && analyticsSection === 'board-visits' ? gameState : null
           }
@@ -2471,6 +2470,8 @@ const GameContent = ({
       setupSlot={sandboxSetupControls(true)}
       showKit={inSandboxSetup}
       canEdit={canEdit}
+      showHistoryActions={sandboxBarInPlayAreaDock}
+      onOpenEndgameAnalytics={() => setIsEndgameAnalyticsOpen(true)}
     />
   ) : null
 
